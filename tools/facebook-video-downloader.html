@@ -1,0 +1,267 @@
+---
+layout: default
+title: "Facebook Video Downloader — Save FB Videos in HD & SD"
+description: Free Facebook video downloader. Paste a Facebook video, reel or fb.watch link and save it as an MP4 in HD or normal quality. No sign-up, no watermark, works on phone and desktop.
+permalink: /tools/facebook-video-downloader/
+tool_name: Facebook Video Downloader
+tool_category: MultimediaApplication
+tool_keywords: "facebook video downloader, download facebook video, fb video download, facebook reel downloader, fb.watch downloader, save facebook video mp4"
+image: /assets/og-tools.png
+last_modified_at: 2026-12-10
+faq:
+  - q: "How do I download a Facebook video?"
+    a: "Copy the video's link from Facebook — use the ⋯ menu and choose Copy link, or copy it from your browser's address bar. Paste it into the box on this page and press Download. Pick HD or normal quality and the MP4 saves to your device."
+  - q: "Is this Facebook video downloader free?"
+    a: "Yes. There is no sign-up, no account, no app to install and no limit on how many videos you convert. The page is served as plain HTML and JavaScript."
+  - q: "Can I download private or friends-only Facebook videos?"
+    a: "No. This tool can only read videos that are public, because it fetches the same page an anonymous visitor would see. Private, friends-only, group and age-restricted videos return a login wall and cannot be resolved."
+  - q: "Does it download Facebook Reels and fb.watch links?"
+    a: "Yes. Reel links (facebook.com/reel/…), watch links (facebook.com/watch/?v=…), short fb.watch links and ordinary /videos/ permalinks all work. Paste whichever one you have."
+  - q: "What quality do I get — is HD always available?"
+    a: "You get whatever Facebook itself stores. Most videos offer an HD (720p or 1080p) and an SD source; older or low-resolution uploads only have SD. The buttons that appear on the result card tell you which ones exist for that video."
+  - q: "Does the downloaded video have a watermark?"
+    a: "No. The file you get is the original MP4 from Facebook's CDN, byte for byte. Nothing is re-encoded and no watermark or branding is added."
+  - q: "Do you store the links I paste or the videos I download?"
+    a: "No. There is no account, no database and no analytics on this page. The link you paste is used for that one lookup and is never written down anywhere."
+  - q: "Can I download Facebook videos on iPhone or Android?"
+    a: "Yes — the page works in any mobile browser. On Android the MP4 lands in your Downloads folder. On iPhone, Safari saves it to the Files app; from there you can move it into Photos."
+---
+
+<div class="wrap">
+
+  <header class="tool-hero">
+    <a href="{{ '/tools/' | relative_url }}" class="back-link">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M19 12H5M11 18l-6-6 6-6"/></svg>
+      All tools
+    </a>
+
+    <h1>Facebook Video Downloader</h1>
+    <p>Paste any public <strong style="color:var(--text);">Facebook video, Reel or fb.watch link</strong> and save it as an MP4 — in <strong style="color:var(--text);">HD or normal quality</strong>. No sign-up, no app, no watermark.</p>
+
+    <span class="privacy-note">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+      Nothing is stored — the link you paste is never logged here
+    </span>
+  </header>
+
+  <section style="padding-top:1.5rem;">
+    <div class="tool-panel reveal">
+
+      <form class="fb-form" id="fbForm" autocomplete="off">
+        <div class="fb-input-wrap">
+          <svg class="fb-input-ico" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg>
+          <input type="text" id="fbInput" name="url" inputmode="url" spellcheck="false"
+                 placeholder="https://www.facebook.com/watch/?v=…"
+                 aria-label="Facebook video link">
+          <button type="button" class="fb-clear" id="fbClear" aria-label="Clear the link" hidden>
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>
+          </button>
+        </div>
+
+        <button type="button" class="btn btn-ghost" id="fbPaste">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/></svg>
+          Paste
+        </button>
+
+        <button type="submit" class="btn btn-primary" id="fbGo">
+          <svg class="fb-go-ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 11l5 5 5-5"/><path d="M4 21h16"/></svg>
+          <svg class="fb-spin-ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-6.2-8.6"/></svg>
+          Download
+        </button>
+      </form>
+
+      <p class="fb-error" id="fbError" role="alert"></p>
+
+      <div class="fb-status" id="fbStatus" hidden>
+        <span class="fb-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+        <span id="fbStatusText">Resolving the video…</span>
+      </div>
+
+      <div class="fb-result" id="fbResult" hidden aria-live="polite">
+        <div class="fb-thumb-wrap" id="fbThumbWrap">
+          <img id="fbThumb" alt="" loading="lazy" decoding="async">
+          <span class="fb-play" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>
+          </span>
+        </div>
+
+        <div class="fb-detail">
+          <h2 class="fb-title" id="fbTitle">Facebook video</h2>
+          <p class="fb-meta" id="fbMeta"></p>
+
+          <div class="fb-dl-rows">
+            <div class="fb-dl-row" id="fbRowHd" hidden>
+              <span class="fb-q fb-q-hd">HD</span>
+              <span class="fb-q-label">High definition &middot; MP4</span>
+              <button type="button" class="btn btn-primary fb-dl" id="fbDlHd">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 11l5 5 5-5"/><path d="M4 21h16"/></svg>
+                Download HD
+              </button>
+              <button type="button" class="copy-btn" id="fbCopyHd">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>
+                <span>Copy</span>
+              </button>
+            </div>
+
+            <div class="fb-dl-row" id="fbRowSd" hidden>
+              <span class="fb-q fb-q-sd">SD</span>
+              <span class="fb-q-label">Normal quality &middot; MP4</span>
+              <button type="button" class="btn btn-ghost fb-dl" id="fbDlSd">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 11l5 5 5-5"/><path d="M4 21h16"/></svg>
+                Download SD
+              </button>
+              <button type="button" class="copy-btn" id="fbCopySd">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>
+                <span>Copy</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="fb-progress" id="fbProgress" hidden>
+            <div class="fb-progress-track"><div class="fb-progress-fill" id="fbProgressFill"></div></div>
+            <span class="fb-progress-text" id="fbProgressText"></span>
+          </div>
+        </div>
+      </div>
+
+      <p class="fb-foot">
+        Works with <strong>public</strong> videos, Reels and fb.watch links. Private, friends-only and
+        age-restricted videos sit behind a login wall and cannot be read. Download only what you own or
+        have permission to save &mdash; see the <a href="#rights">note on rights</a> below.
+      </p>
+
+    </div>
+  </section>
+
+  <!-- ===== Steps ===== -->
+  <section style="padding-top:3rem;">
+    <div class="prose reveal">
+      <h2 id="how-to">How to download a Facebook video</h2>
+      <ol class="fb-steps">
+        <li>
+          <strong>Copy the video link.</strong> On the Facebook website, click the <code>⋯</code> menu above
+          the video and choose <em>Copy link</em> &mdash; or just copy the URL from your browser's address bar.
+          In the mobile app, tap <em>Share → Copy link</em>.
+        </li>
+        <li>
+          <strong>Paste it into the box above.</strong> Any Facebook video format works:
+          <code>facebook.com/watch/?v=…</code>, <code>facebook.com/&lt;page&gt;/videos/…</code>,
+          <code>facebook.com/reel/…</code> or a short <code>fb.watch/…</code> link.
+        </li>
+        <li>
+          <strong>Press Download.</strong> The video is looked up and a result card appears with its
+          thumbnail and title.
+        </li>
+        <li>
+          <strong>Pick a quality.</strong> Choose <em>Download HD</em> for the best copy Facebook stores, or
+          <em>Download SD</em> for a smaller file. The MP4 saves straight to your device.
+        </li>
+      </ol>
+
+      <h2>Where the file lands</h2>
+      <table>
+        <thead><tr><th>Device</th><th>Where the MP4 goes</th></tr></thead>
+        <tbody>
+          <tr><td>Windows / Linux</td><td>Your browser's <code>Downloads</code> folder.</td></tr>
+          <tr><td>macOS</td><td><code>~/Downloads</code>, or wherever Safari is set to save files.</td></tr>
+          <tr><td>Android</td><td>The <code>Download</code> folder — open it from Files or your gallery app.</td></tr>
+          <tr><td>iPhone / iPad</td><td>Safari saves to the <strong>Files</strong> app (On My iPhone → Downloads). Open it there and tap <em>Save to Photos</em> to move it into your camera roll.</td></tr>
+        </tbody>
+      </table>
+
+      <h2>Supported link formats</h2>
+      <pre><code>{% raw %}https://www.facebook.com/watch/?v=1234567890
+https://www.facebook.com/PageName/videos/1234567890/
+https://www.facebook.com/reel/1234567890
+https://www.facebook.com/share/v/AbCdEf123/
+https://fb.watch/AbCdEfGh/
+https://m.facebook.com/watch/?v=1234567890
+https://web.facebook.com/watch/?v=1234567890{% endraw %}</code></pre>
+
+      <h2>Why some videos will not download</h2>
+      <p>This page fetches exactly what a logged-out visitor would see. If Facebook will not show the video
+      to a stranger, there is nothing here to read. That rules out:</p>
+      <ul>
+        <li><strong>Private and friends-only posts</strong> — visible only to a signed-in account that has access.</li>
+        <li><strong>Private group and event videos</strong> — same reason.</li>
+        <li><strong>Age-restricted videos</strong> — Facebook demands a login before it will serve them.</li>
+        <li><strong>Deleted or geo-blocked videos</strong> — the page itself no longer resolves.</li>
+        <li><strong>Live streams still in progress</strong> — wait until the stream ends and is saved as a video.</li>
+      </ul>
+      <p>Occasionally a genuinely public video still fails, because Facebook shows a bot check to the
+      relay the lookup travelled through. Waiting a minute and trying again usually clears it.</p>
+
+      <h2 id="rights">A note on rights</h2>
+      <p>A video being public does not make it yours. Facebook's
+      <a href="https://www.facebook.com/terms.php" rel="nofollow noopener" target="_blank">Terms of Service</a>
+      restrict automated collection, and the person who filmed the video holds the copyright in it. Use this
+      for your own uploads, for videos you have permission to keep, or for personal offline viewing &mdash;
+      and do not re-upload someone else's work or pass it off as your own.</p>
+
+      <h2>Download a video from the command line</h2>
+      <p>If you do this often, <code>yt-dlp</code> handles Facebook (and most other sites) natively:</p>
+      <pre><code>{% raw %}# Install
+pipx install yt-dlp        # or: pip install -U yt-dlp
+
+# Best available quality
+yt-dlp "https://www.facebook.com/watch/?v=1234567890"
+
+# List what the video actually offers, then pick one
+yt-dlp -F "https://fb.watch/AbCdEfGh/"
+yt-dlp -f 'bv*[height<=720]+ba' "https://fb.watch/AbCdEfGh/"
+
+# Audio only, as an MP3
+yt-dlp -x --audio-format mp3 "https://www.facebook.com/reel/1234567890"
+
+# Your own private videos, using your browser's session
+yt-dlp --cookies-from-browser firefox "https://www.facebook.com/watch/?v=1234567890"{% endraw %}</code></pre>
+    </div>
+  </section>
+
+  <!-- ===== FAQ ===== -->
+  <section style="padding-top:2.5rem;">
+    <div class="prose reveal">
+      <h2 id="faq">Frequently asked questions</h2>
+      <div class="faq-list">
+        {%- for item in page.faq %}
+        <details class="faq-item"{% if forloop.first %} open{% endif %}>
+          <summary>{{ item.q }}</summary>
+          <p>{{ item.a }}</p>
+        </details>
+        {%- endfor %}
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== Related ===== -->
+  <section style="padding-top:2.5rem;">
+    <div class="prose reveal">
+      <h2>More tools</h2>
+      <p>
+        <a href="{{ '/tools/qr-generator/' | relative_url }}">QR Code Generator</a> &middot;
+        <a href="{{ '/tools/dns-checker/' | relative_url }}">DNS Checker</a> &middot;
+        <a href="{{ '/tools/ip-checker/' | relative_url }}">What Is My IP</a> &middot;
+        <a href="{{ '/tools/password-generator/' | relative_url }}">Password Generator</a> &middot;
+        <a href="{{ '/tools/uuid-generator/' | relative_url }}">UUID Generator</a>
+      </p>
+    </div>
+  </section>
+
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite">
+  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
+  <span id="toastText">Copied</span>
+</div>
+
+<script>
+  /* Set this to the origin of the Cloudflare Worker in /worker/ — see
+     worker/README.md. Lookups then run through it, and downloads stream
+     straight to disk.
+
+     Left empty, the page falls back on free public CORS relays. Those are
+     unreliable: several were down or had moved to paid API keys when this
+     was written, so the Worker is really the working configuration. */
+  window.FBDL_API = '';
+</script>
+<script src="{{ '/assets/js/fb-downloader.js' | relative_url }}" defer></script>

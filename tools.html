@@ -1,9 +1,36 @@
 ---
 layout: default
-title: Free Online Developer Tools
-description: Free browser-based tools for developers and sysadmins — DNS checker, IP lookup, QR code generator, UUID generator and password generator. No tracking.
+title: "Free Online Tools — Facebook Video Downloader, DNS, IP, QR & Passwords"
+description: A small set of free browser-based tools — Facebook video downloader, DNS propagation checker, IP lookup, QR code generator, UUID generator and password generator. No sign-up, no tracking.
 permalink: /tools/
 image: /assets/og-tools.png
+last_modified_at: 2026-12-10
+# Mirrors the cards below. Drives the ItemList structured data in
+# _includes/schema.html, which is what lets search engines list the
+# individual tools under this page instead of one bare result.
+tools_list:
+  - name: Facebook Video Downloader
+    url: /tools/facebook-video-downloader/
+    category: MultimediaApplication
+    description: Paste a Facebook video, Reel or fb.watch link and save it as an MP4 in HD or normal quality.
+  - name: DNS Checker
+    url: /tools/dns-checker/
+    description: Check DNS propagation for any domain across public resolvers worldwide — A, AAAA, CNAME, MX, NS, TXT, SOA and CAA records.
+  - name: What Is My IP
+    url: /tools/ip-checker/
+    category: SecurityApplication
+    description: See your public IP with full geolocation — ASN, company, range, city, timezone and coordinates — or look up any other address.
+  - name: QR Code Generator
+    url: /tools/qr-generator/
+    category: UtilitiesApplication
+    description: Build QR codes for links, Wi-Fi, email, SMS and contact cards, then download a PNG or SVG.
+  - name: UUID Generator
+    url: /tools/uuid-generator/
+    description: Generate cryptographically random version 4 UUIDs, one at a time or a thousand at once.
+  - name: Password Generator
+    url: /tools/password-generator/
+    category: SecurityApplication
+    description: Generate strong random passwords with a live entropy meter and full control over character sets.
 ---
 
 <div class="wrap">
@@ -16,6 +43,21 @@ image: /assets/og-tools.png
     </div>
 
     <div class="tool-grid" data-stagger>
+
+      <article class="tool-card reveal spotlight">
+        <div class="ico">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="13" rx="2"/><path d="M12 7v5M9.5 10 12 12.5 14.5 10"/><path d="M7 21h10"/></svg>
+        </div>
+        <h3><a href="{{ '/tools/facebook-video-downloader/' | relative_url }}">Facebook Video Downloader</a></h3>
+        <p>Paste a public Facebook video, Reel or fb.watch link and save it as an MP4 — in HD or normal quality. No sign-up, no app, no watermark.</p>
+        <div class="tags" style="margin-bottom:1.2rem;">
+          <span class="tag">HD / SD</span><span class="tag">Reels</span><span class="tag">MP4</span>
+        </div>
+        <a class="read" href="{{ '/tools/facebook-video-downloader/' | relative_url }}">
+          Open tool
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+        </a>
+      </article>
 
       <article class="tool-card reveal spotlight">
         <div class="ico">

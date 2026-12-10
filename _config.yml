@@ -66,3 +66,4 @@ exclude:
   - vendor
   - .github
   - node_modules
+  - worker

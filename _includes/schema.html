@@ -88,22 +88,118 @@
 {
   "@context": "https://schema.org",
   "@type": "WebApplication",
+  "@id": {{ page.url | append: '#app' | absolute_url | jsonify }},
   "name": {{ page.tool_name | jsonify }},
   "url": {{ page.url | absolute_url | jsonify }},
   "description": {{ page.description | jsonify }},
-  "applicationCategory": "DeveloperApplication",
+  {%- comment -%}
+    Pages set `tool_category` when they are not developer utilities — the
+    Facebook downloader is a MultimediaApplication, for instance.
+  {%- endcomment %}
+  "applicationCategory": {{ page.tool_category | default: 'DeveloperApplication' | jsonify }},
+  "applicationSubCategory": {{ page.tool_name | jsonify }},
   "operatingSystem": "Any",
   "browserRequirements": "Requires JavaScript",
   "isAccessibleForFree": true,
+  {%- if page.tool_keywords %}
+  "keywords": {{ page.tool_keywords | jsonify }},
+  {%- endif %}
+  {%- if page.image %}
+  "screenshot": {{ page.image | absolute_url | jsonify }},
+  {%- endif %}
+  "softwareHelp": {{ page.url | append: '#how-to' | absolute_url | jsonify }},
+  "inLanguage": "en",
   "offers": {
     "@type": "Offer",
     "price": "0",
-    "priceCurrency": "USD"
+    "priceCurrency": "USD",
+    "availability": "https://schema.org/InStock"
+  },
+  "publisher": {
+    "@type": "Person",
+    "name": {{ site.author.name | jsonify }},
+    "url": {{ '/' | absolute_url | jsonify }}
   },
   "author": {
     "@type": "Person",
     "name": {{ site.author.name | jsonify }},
     "url": {{ '/' | absolute_url | jsonify }}
+  }
+}
+</script>
+{%- endif -%}
+
+{%- comment -%}
+  FAQPage, built from a page's `faq:` front matter. Google only honours this
+  when the same questions and answers are visible on the page, so every page
+  that sets `faq:` must also render the list — see the tool pages.
+{%- endcomment -%}
+{%- if page.faq and page.faq.size > 0 -%}
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "@id": {{ page.url | append: '#faq' | absolute_url | jsonify }},
+  "mainEntity": [
+    {%- for item in page.faq %}
+    {
+      "@type": "Question",
+      "name": {{ item.q | jsonify }},
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": {{ item.a | jsonify }}
+      }
+    }{% unless forloop.last %},{% endunless %}
+    {%- endfor %}
+  ]
+}
+</script>
+{%- endif -%}
+
+{%- comment -%}
+  The /tools/ index: a CollectionPage whose ItemList names every tool in the
+  order they appear on the page. This is what lets a search engine show the
+  individual tools as sitelinks rather than one bare "Tools" result. The list
+  lives in that page's `tools_list:` front matter, beside the cards.
+{%- endcomment -%}
+{%- if page.tools_list and page.tools_list.size > 0 -%}
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "CollectionPage",
+  "@id": {{ page.url | absolute_url | jsonify }},
+  "name": {{ page.title | jsonify }},
+  "description": {{ page.description | jsonify }},
+  "url": {{ page.url | absolute_url | jsonify }},
+  "inLanguage": "en",
+  "isPartOf": {
+    "@type": "WebSite",
+    "name": {{ site.title | jsonify }},
+    "url": {{ '/' | absolute_url | jsonify }}
+  },
+  "mainEntity": {
+    "@type": "ItemList",
+    "itemListOrder": "https://schema.org/ItemListOrderAscending",
+    "numberOfItems": {{ page.tools_list.size }},
+    "itemListElement": [
+      {%- for t in page.tools_list %}
+      {
+        "@type": "ListItem",
+        "position": {{ forloop.index }},
+        "item": {
+          "@type": "WebApplication",
+          "@id": {{ t.url | append: '#app' | absolute_url | jsonify }},
+          "name": {{ t.name | jsonify }},
+          "url": {{ t.url | absolute_url | jsonify }},
+          "description": {{ t.description | jsonify }},
+          "applicationCategory": {{ t.category | default: 'DeveloperApplication' | jsonify }},
+          "operatingSystem": "Any",
+          "isAccessibleForFree": true,
+          "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" }
+        }
+      }{% unless forloop.last %},{% endunless %}
+      {%- endfor %}
+    ]
   }
 }
 </script>

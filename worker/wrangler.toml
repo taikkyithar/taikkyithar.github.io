@@ -1,0 +1,10 @@
+# Deploy with:  npx wrangler deploy        (from this directory)
+name = "fb-resolver"
+main = "fb-resolver.js"
+compatibility_date = "2026-11-01"
+
+# Publishes to https://fb-resolver.<your-subdomain>.workers.dev
+workers_dev = true
+
+[observability]
+enabled = true
