@@ -20,17 +20,18 @@ twitter:
 
 # Consumed by jekyll-seo-tag for the schema.org `sameAs` list. Only add
 # profiles that really exist — a placeholder here is a bad signal to search
-# engines, so the LinkedIn link below stays out until it points at a profile.
+# engines.
 social:
   name: Taikkyithar
   type: Person
   links:
     - https://github.com/taikkyithar
+    - https://www.linkedin.com/in/thethtoosanit/
 
 github_username: taikkyithar
 social_links:
   github: https://github.com/taikkyithar
-  linkedin: https://www.linkedin.com/
+  linkedin: https://www.linkedin.com/in/thethtoosanit/
   email: 7th.tech1@gmail.com
 
 # ----- Blog -----
