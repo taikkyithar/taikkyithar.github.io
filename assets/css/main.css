@@ -2148,6 +2148,8 @@ footer.site {
   .nav-links.open a:nth-child(4) { transition-delay: .21s; }
   .nav-links.open a:nth-child(5) { transition-delay: .26s; }
   .nav-links.open a:nth-child(6) { transition-delay: .31s; }
+  .nav-links.open a:nth-child(7) { transition-delay: .36s; }
+  .nav-links.open a:nth-child(8) { transition-delay: .41s; }
   .nav-links a::after { display: none; }
   .menu-btn { display: grid; }
   .aurora .blob { filter: blur(60px); }
