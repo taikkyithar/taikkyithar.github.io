@@ -27,14 +27,22 @@
     "@type": "PostalAddress",
     "addressCountry": "MM"
   },
+  {%- comment -%}
+    Kept in step with the Skills section on the homepage, which in turn
+    mirrors the Technical Skills block of the CV. Change all three together.
+  {%- endcomment %}
   "knowsAbout": [
-    "IT Support",
+    "IT support",
     "Linux system administration",
+    "Windows Server administration",
+    "Active Directory",
+    "Cloud infrastructure",
+    "Docker",
+    "Odoo ERP",
+    "MikroTik RouterOS",
+    "Point of sale systems",
     "Information security",
-    "Computer networking",
-    "Virtualization",
-    "Infrastructure as code",
-    "Monitoring and observability",
+    "AI and automation",
     "Hardware repair"
   ]{%- if site.social.links.size > 0 -%},
   "sameAs": {{ site.social.links | jsonify }}

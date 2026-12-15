@@ -262,6 +262,6 @@ yt-dlp --cookies-from-browser firefox "https://www.facebook.com/watch/?v=1234567
      Left empty, the page falls back on free public CORS relays. Those are
      unreliable: several were down or had moved to paid API keys when this
      was written, so the Worker is really the working configuration. */
-  window.FBDL_API = '';
+  window.FBDL_API = 'https://fb-resolver.taikkyithar.workers.dev';
 </script>
 <script src="{{ '/assets/js/fb-downloader.js' | relative_url }}" defer></script>
