@@ -34,6 +34,30 @@ social_links:
   linkedin: https://www.linkedin.com/in/thethtoosanit/
   email: 7th.tech1@gmail.com
 
+# ----- Advertising -----
+# OFF. Nothing renders and no ad script loads while `enabled` is false.
+# Turning ads on is a deliberate, four-part decision - see ADS.md before you do.
+#
+# Four guards must ALL pass before a single slot renders:
+#   1. ads.enabled is true
+#   2. the page itself opts in with `ads: true` in its front matter
+#   3. site.url appears in ads.allowed_hosts below
+#   4. that slot has a non-empty code string
+#
+# Guard 3 is the important one. taikkyithar.github.io is deliberately NOT in
+# the allowed list: it is the CV site, and a pop-ad network getting it flagged
+# by Google Safe Browsing would cost far more than the ads would ever earn.
+# Ads are meant for a separate domain, so flipping `enabled` by mistake while
+# this site is being built still renders nothing.
+ads:
+  enabled: false
+  allowed_hosts: []
+    # - https://your-separate-ad-domain.example
+  slots:
+    top: ""      # under the paste box, above the result card
+    middle: ""   # between the how-to guide and the FAQ
+    bottom: ""   # above the "More tools" footer
+
 # ----- Blog -----
 permalink: /blog/:title/
 words_per_minute: 200
@@ -64,6 +88,7 @@ exclude:
   - Gemfile
   - Gemfile.lock
   - README.md
+  - ADS.md
   - vendor
   - .github
   - node_modules

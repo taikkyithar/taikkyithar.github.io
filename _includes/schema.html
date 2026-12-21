@@ -143,6 +143,8 @@
   that sets `faq:` must also render the list — see the tool pages.
 {%- endcomment -%}
 {%- if page.faq and page.faq.size > 0 -%}
+{%- capture ads_on %}{% include ads-on.html %}{% endcapture -%}
+{%- assign ads_on = ads_on | strip -%}
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -150,12 +152,20 @@
   "@id": {{ page.url | append: '#faq' | absolute_url | jsonify }},
   "mainEntity": [
     {%- for item in page.faq %}
+    {%- comment -%}
+      Must match the answer the page actually renders. An item may carry an
+      `a_ads` variant used while ads are live; emitting `a` here instead would
+      put a "no trackers" claim in the structured data that the visible page
+      contradicts, which Google treats as a mismatch.
+    {%- endcomment -%}
+    {%- assign answer = item.a -%}
+    {%- if ads_on == 'true' and item.a_ads -%}{%- assign answer = item.a_ads -%}{%- endif -%}
     {
       "@type": "Question",
       "name": {{ item.q | jsonify }},
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": {{ item.a | jsonify }}
+        "text": {{ answer | jsonify }}
       }
     }{% unless forloop.last %},{% endunless %}
     {%- endfor %}

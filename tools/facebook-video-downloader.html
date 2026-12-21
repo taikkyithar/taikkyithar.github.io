@@ -8,6 +8,9 @@ tool_category: MultimediaApplication
 tool_keywords: "facebook video downloader, download facebook video, fb video download, facebook reel downloader, fb.watch downloader, save facebook video mp4"
 image: /assets/og-tools.png
 last_modified_at: 2026-12-10
+# Opts this page in to advertising. On its own this shows nothing: ads also
+# need ads.enabled plus a matching allowed_hosts entry in _config.yml. See ADS.md.
+ads: true
 faq:
   - q: "How do I download a Facebook video?"
     a: "Copy the video's link from Facebook — use the ⋯ menu and choose Copy link, or copy it from your browser's address bar. Paste it into the box on this page and press Download. Pick HD or normal quality and the MP4 saves to your device."
@@ -23,9 +26,19 @@ faq:
     a: "No. The file you get is the original MP4 from Facebook's CDN, byte for byte. Nothing is re-encoded and no watermark or branding is added."
   - q: "Do you store the links I paste or the videos I download?"
     a: "No. There is no account, no database and no analytics on this page. The link you paste is used for that one lookup and is never written down anywhere."
+    # Replaces the answer above whenever ads are switched on, so the page never
+    # claims to be tracker-free while an ad network is loading on it.
+    a_ads: "The tool stores nothing: there is no account, no database, and the link you paste is used for that one lookup and never written down. The page does carry advertising, and ad networks set their own cookies and can see your IP address, the same as on any site with ads. Use a private window or an ad blocker if you would rather they did not."
   - q: "Can I download Facebook videos on iPhone or Android?"
     a: "Yes — the page works in any mobile browser. On Android the MP4 lands in your Downloads folder. On iPhone, Safari saves it to the Files app; from there you can move it into Photos."
 ---
+
+{%- comment -%}
+  Resolve once, use everywhere on this page: the ad slots, the hero privacy
+  badge and the FAQ all branch on it, so they cannot disagree.
+{%- endcomment -%}
+{%- capture ads_on %}{% include ads-on.html %}{% endcapture -%}
+{%- assign ads_on = ads_on | strip -%}
 
 <div class="wrap">
 
@@ -40,7 +53,7 @@ faq:
 
     <span class="privacy-note">
       <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
-      Nothing is stored — the link you paste is never logged here
+      {% if ads_on == 'true' %}The link you paste is never logged by this tool{% else %}Nothing is stored — the link you paste is never logged here{% endif %}
     </span>
   </header>
 
@@ -131,6 +144,9 @@ faq:
       </p>
 
     </div>
+
+    {% include ad-slot.html slot="top" %}
+
   </section>
 
   <!-- ===== Steps ===== -->
@@ -218,20 +234,26 @@ yt-dlp --cookies-from-browser firefox "https://www.facebook.com/watch/?v=1234567
     </div>
   </section>
 
+  {% include ad-slot.html slot="middle" %}
+
   <!-- ===== FAQ ===== -->
   <section style="padding-top:2.5rem;">
     <div class="prose reveal">
       <h2 id="faq">Frequently asked questions</h2>
       <div class="faq-list">
         {%- for item in page.faq %}
+        {%- assign answer = item.a -%}
+        {%- if ads_on == 'true' and item.a_ads -%}{%- assign answer = item.a_ads -%}{%- endif -%}
         <details class="faq-item"{% if forloop.first %} open{% endif %}>
           <summary>{{ item.q }}</summary>
-          <p>{{ item.a }}</p>
+          <p>{{ answer }}</p>
         </details>
         {%- endfor %}
       </div>
     </div>
   </section>
+
+  {% include ad-slot.html slot="bottom" %}
 
   <!-- ===== Related ===== -->
   <section style="padding-top:2.5rem;">

@@ -1,0 +1,19 @@
+{%- comment -%}
+  Single source of truth for "are ads live right now?".
+
+  Outputs the string `true` when every guard passes, and nothing otherwise.
+  Everything that needs to know — ad-slot.html, the privacy copy on the tool
+  page, the FAQ answer about tracking — reads it from here, so the page can
+  never end up showing ads while still promising it has none.
+
+  Call it like this, because an include returns text rather than a value:
+
+      {%- capture ads_on %}{% include ads-on.html %}{% endcapture -%}
+      {%- assign ads_on = ads_on | strip -%}
+      {%- if ads_on == 'true' -%} ... {%- endif -%}
+{%- endcomment -%}
+{%- if site.ads.enabled and page.ads -%}
+  {%- if site.ads.allowed_hosts contains site.url -%}
+true
+  {%- endif -%}
+{%- endif -%}

@@ -2040,6 +2040,54 @@ kbd {
   line-height: 1.7;
 }
 
+/* ---------- Ad slots ---------- */
+/* Only ever present when _config.yml has ads enabled AND the host is on the
+   allow-list; see ADS.md. min-height reserves the space a standard 250px unit
+   needs, so an ad loading late cannot shove the page around and wreck the
+   Cumulative Layout Shift score the tool pages are optimised for. */
+.ad-slot {
+  display: block;
+  margin: 2rem auto;
+  max-width: 100%;
+  text-align: center;
+}
+
+.ad-slot-label {
+  display: block;
+  margin-bottom: .4rem;
+  font-family: var(--mono);
+  font-size: .62rem;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  color: var(--muted);
+  opacity: .65;
+}
+
+.ad-slot-body {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 250px;
+  overflow: hidden;
+  border: 1px dashed var(--line);
+  border-radius: var(--radius-sm, 10px);
+  background: var(--surface-2, transparent);
+}
+
+.ad-slot-body > * { max-width: 100%; }
+
+/* A leaderboard is shorter than the in-content units. */
+.ad-slot--top .ad-slot-body { min-height: 100px; }
+
+@media (max-width: 640px) {
+  .ad-slot { margin: 1.5rem auto; }
+  .ad-slot-body { min-height: 100px; }
+}
+
+/* Ads are decoration, not content: keep them out of print and of the
+   reduced-data experience. */
+@media print { .ad-slot { display: none; } }
+
 /* ---------- Contact ---------- */
 .contact-card {
   position: relative;

@@ -1,0 +1,21 @@
+{%- comment -%}
+  One advertising slot. Renders absolutely nothing — no wrapper, no reserved
+  space, no script — unless ads-on.html says ads are live AND this particular
+  slot has code configured in _config.yml.
+
+  Usage:  {% include ad-slot.html slot="top" %}
+
+  Slot names must match the keys under `ads.slots` in _config.yml.
+  The code string is emitted raw, so an ad network's <script> tag works as-is.
+{%- endcomment -%}
+{%- capture ads_on %}{% include ads-on.html %}{% endcapture -%}
+{%- assign ads_on = ads_on | strip -%}
+{%- if ads_on == 'true' -%}
+  {%- assign ad_code = site.ads.slots[include.slot] -%}
+  {%- if ad_code and ad_code != '' -%}
+<aside class="ad-slot ad-slot--{{ include.slot }}">
+  <span class="ad-slot-label">Advertisement</span>
+  <div class="ad-slot-body">{{ ad_code }}</div>
+</aside>
+  {%- endif -%}
+{%- endif -%}
