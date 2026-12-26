@@ -49,6 +49,44 @@
       tags: [geolocation, ASN, IPv4 / IPv6]
       icon: '<circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/>'
 
+    - name: Subnet Calculator
+      url: /tools/subnet-calculator/
+      description: Free subnet calculator for IPv4 and IPv6 — network, broadcast, host range, wildcard mask, binary view and address type for any CIDR or netmask, plus subnet splitting.
+      blurb: Type an IPv4 or IPv6 address with a prefix or netmask to get the network, broadcast and host range, wildcard mask and binary view, then split it into smaller subnets.
+      tags: [CIDR, IPv4 / IPv6, subnetting]
+      icon: '<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>'
+
+    - name: WHOIS Lookup
+      url: /tools/whois-lookup/
+      category: UtilitiesApplication
+      description: WHOIS lookup for domains, IP addresses and AS numbers over RDAP — registrar, registration and expiry dates, status codes in plain English, nameservers, DNSSEC and abuse contacts.
+      blurb: Look up any domain, IP address or AS number to see the registrar, when it expires, what its status codes mean, nameservers, DNSSEC and the abuse contact — straight from the registry.
+      tags: [RDAP, expiry date, IP / ASN]
+      icon: '<path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h5"/><path d="M14 3v5h5"/><path d="M8 13h4M8 17h2"/><circle cx="16.5" cy="16.5" r="3"/><path d="m21 21-2.4-2.4"/>'
+
+    - name: MAC Address Lookup
+      url: /tools/mac-lookup/
+      category: UtilitiesApplication
+      description: MAC address vendor lookup using the IEEE OUI registry, with unicast/multicast and locally administered bit decoding and bulk lookup.
+      blurb: Find the manufacturer behind any MAC address or OUI from the IEEE registry, spot random privacy addresses, and look up hundreds at once from arp or switch output.
+      tags: [OUI, bulk, IEEE]
+      icon: '<rect x="3" y="7" width="18" height="10" rx="2"/><path d="M7 17v3M12 17v3M17 17v3"/><path d="M7 11h.01M11 11h.01M15 11h2"/>'
+
+    - name: Internet Speed Test
+      url: /tools/speed-test/
+      category: UtilitiesApplication
+      description: Browser-based internet speed test measuring download, upload, latency, jitter and latency under load against Cloudflare's network, with a data-saver mode.
+      blurb: Measure download and upload speed, latency, jitter and bufferbloat against the nearest Cloudflare data centre, with live data usage and a data-saver mode for mobile.
+      tags: [Mbps, ping / jitter, data saver]
+      icon: '<path d="M4.9 19a9 9 0 1 1 14.2 0"/><path d="m12 14 4-5"/><circle cx="12" cy="14" r="1.5"/>'
+
+    - name: MikroTik Config Generator
+      url: /tools/mikrotik-config-generator/
+      description: Generate commented RouterOS v7/v6 terminal scripts for MikroTik routers — home setup, PPPoE, port forwarding, hotspot, queues, failover and hardening.
+      blurb: Fill in a form and get a commented RouterOS script — a home or office router with a safe firewall, PPPoE, port forwarding, hotspot, bandwidth limits, failover or hardening.
+      tags: [MikroTik, RouterOS, scripts]
+      icon: '<rect x="2" y="13" width="20" height="8" rx="2"/><path d="M6 17h.01M10 17h.01"/><path d="M14 17h4"/><path d="M8.5 9.5a5 5 0 0 1 7 0"/><path d="M5.5 6.5a9 9 0 0 1 13 0"/>'
+
 - group: Security
   intro: Passwords, tokens and the evidence an attack leaves behind.
   tools:
@@ -101,6 +139,20 @@
       tags: [JWT, OAuth, Web Crypto]
       icon: '<path d="M8 3H7a2 2 0 0 0-2 2v5a2 2 0 0 1-2 2 2 2 0 0 1 2 2v5a2 2 0 0 0 2 2h1"/><path d="M16 21h1a2 2 0 0 0 2-2v-5a2 2 0 0 1 2-2 2 2 0 0 1-2-2V5a2 2 0 0 0-2-2h-1"/><path d="M12 12h.01"/>'
 
+    - name: Base64 & URL Encoder / Decoder
+      url: /tools/base64-encoder/
+      description: Encode and decode Base64 and URL text with full UTF-8 support, turn files into Base64 or data URIs, and save Base64 back to a file.
+      blurb: Encode and decode Base64 (standard or URL-safe) and percent-encode URLs, with proper UTF-8 for any language. Turn a file into a data URI, or Base64 back into a file.
+      tags: [UTF-8, data URI, URL-safe]
+      icon: '<path d="m8 7-5 5 5 5"/><path d="m16 7 5 5-5 5"/><path d="M13.5 4 10.5 20"/>'
+
+    - name: Hash Generator
+      url: /tools/hash-generator/
+      description: Generate MD5, SHA-1, SHA-256, SHA-384 and SHA-512 hashes or HMACs of text and files, and verify a download against a published checksum.
+      blurb: Get MD5, SHA-1, SHA-256, SHA-384 and SHA-512 of any text or file, with optional HMAC. Paste a checksum and it turns green when your download matches.
+      tags: [SHA-256, checksum, HMAC]
+      icon: '<path d="M4 9h16M4 15h16M10 3 8 21M16 3l-2 18"/>'
+
 - group: Files & text
   intro: Work with images, PDFs, QR codes and Burmese text — files never leave your device.
   tools:
@@ -111,3 +163,27 @@
       blurb: Build QR codes for links, Wi-Fi networks, email, SMS and contact cards. Pick the error correction level and colours, then download a crisp PNG or a scalable SVG.
       tags: [Wi-Fi, vCard, SVG / PNG]
       icon: '<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><path d="M14 14h3v3h-3zM20 14v.01M14 20v.01M20 20v.01M17.5 20.5v.01"/>'
+
+    - name: Image Compressor & Converter
+      url: /tools/image-compressor/
+      category: MultimediaApplication
+      description: Compress, resize and convert JPG, PNG and WebP images in bulk, strip EXIF and GPS data, and download them one by one or as a ZIP.
+      blurb: Shrink, resize and convert JPG, PNG and WebP photos, several at once. Compare before and after with a slider, strip EXIF location data, and download all as a ZIP.
+      tags: [WebP / JPEG, resize, no EXIF]
+      icon: '<rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/>'
+
+    - name: PDF Tools
+      url: /tools/pdf-tools/
+      category: UtilitiesApplication
+      description: Merge, split, extract, delete, rotate and reorder PDF pages, convert JPG and PNG images to PDF, and losslessly optimise PDF size in the browser.
+      blurb: Merge PDFs, split or extract pages, delete, rotate and reorder them, and turn images into a PDF. Everything runs in your browser — files are never uploaded.
+      tags: [merge, split, JPG → PDF]
+      icon: '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M8 13h8M8 17h5"/>'
+
+    - name: Zawgyi Unicode Converter
+      url: /tools/zawgyi-unicode-converter/
+      category: UtilitiesApplication
+      description: Convert Burmese text between Zawgyi and Unicode in your browser, with automatic Zawgyi detection.
+      blurb: Paste Burmese text — it detects whether it is Zawgyi or Unicode and converts it live, both ways. Nothing leaves your browser.
+      tags: [Burmese, Zawgyi, Unicode]
+      icon: '<path d="M4 7h11"/><path d="m12 4 3 3-3 3"/><path d="M20 17H9"/><path d="m12 14-3 3 3 3"/>'

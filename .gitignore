@@ -3,5 +3,7 @@ _site/
 .jekyll-metadata
 .sass-cache/
 Gemfile.lock
-vendor/
+# Bundler's install dir only. Unanchored, this also matched assets/js/vendor/
+# and kept the vendored browser libraries out of the repo.
+/vendor/
 .bundle/

@@ -511,3 +511,6 @@ code.net-val {
   .mac-octet b { height: 1.6rem; font-size: .8rem; }
   .mac-bitcap { font-size: .58rem; }
 }
+
+/* .fb-clear sets display:inline-flex, which beats the UA [hidden] rule */
+.fb-clear[hidden] { display: none; }

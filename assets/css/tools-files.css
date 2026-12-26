@@ -279,6 +279,12 @@
 }
 .tf-file-meta.is-error { color: #f87171; }
 .tf-file-btns { flex: none; display: flex; gap: .35rem; }
+/* touch screens can't drag rows; the arrow buttons do the job there */
+@media (max-width: 520px) {
+  .tf-handle { display: none; }
+  .tf-file { gap: .55rem; padding: .6rem .65rem; }
+  .tf-file-btns { gap: .25rem; }
+}
 
 /* ---------- Hash results ---------- */
 .tf-hashes { display: flex; flex-direction: column; }
@@ -513,7 +519,7 @@
 /* ---------- PDF pages grid ---------- */
 .tf-pages {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(118px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(138px, 1fr));
   gap: .8rem;
 }
 .tf-pages:empty { display: none; }
@@ -584,7 +590,16 @@
   text-align: center;
 }
 .tf-page-btns { display: flex; gap: .25rem; }
-.tf-page-btns .tf-icon-btn { width: 1.75rem; height: 1.75rem; border-radius: 7px; }
+.tf-page-btns .tf-icon-btn { width: 1.7rem; height: 1.7rem; border-radius: 7px; }
+.tf-page-del {
+  position: absolute;
+  top: .35rem; right: .35rem;
+  width: 1.55rem; height: 1.55rem;
+  border-radius: 6px;
+  background: var(--card);
+}
+.tf-page.is-deleted .tf-page-del { color: #34d399; border-color: color-mix(in srgb, #34d399 45%, var(--card-border)); }
+@media (max-width: 420px) { .tf-pages { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 
 .tf-result {
   display: flex;
@@ -603,3 +618,21 @@
 }
 .tf-result p { margin: 0; flex: 1 1 16rem; font-size: .88rem; line-height: 1.55; color: var(--text); }
 .tf-result p span { color: var(--muted); }
+
+/* Inputs and selects in one row share a height, so their labels line up */
+.tf-input, .field .tf-select, .tf-select { min-height: 2.6rem; }
+.field .tf-select { padding: .55rem .8rem; }
+
+/* The bright green/amber used on the dark theme is too faint on white */
+[data-theme="light"] .tf-hash.is-match .tf-hash-name,
+[data-theme="light"] .tf-hash.is-match code,
+[data-theme="light"] .tf-verdict.ok,
+[data-theme="light"] .tf-badge.good,
+[data-theme="light"] .tf-stats .tf-down,
+[data-theme="light"] .tf-verify.is-match .tf-verify-ico.ok { color: #047857; }
+[data-theme="light"] .tf-badge.bad,
+[data-theme="light"] .tf-stats .tf-up,
+[data-theme="light"] .tf-img-warn { color: #b45309; }
+[data-theme="light"] .tf-verdict.bad,
+[data-theme="light"] .tf-img-err,
+[data-theme="light"] .tf-file-meta.is-error { color: #dc2626; }
