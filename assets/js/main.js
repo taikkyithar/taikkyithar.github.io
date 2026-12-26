@@ -302,7 +302,25 @@
     };
 
     var idx = 0;
+    // assets/js/terminal.js turns the card into a real shell on click. While it
+    // is live the demo must not touch the screen; it tells us with these events.
+    var live = false;
+    termBody.addEventListener('term:stop', function () {
+      live = true;
+      window.clearTimeout(timer);
+      termBody.classList.remove('lyrics');
+      reset();
+    });
+    termBody.addEventListener('term:start', function () {
+      live = false;
+      termBody.classList.add('lyrics');
+      reset();
+      idx = 0;
+      wait(400, sing);
+    });
+
     var sing = function () {
+      if (live) return;
       if (idx >= LYRICS.length) {
         reset();
         idx = 0;
@@ -324,6 +342,7 @@
       var paused = false;
       new IntersectionObserver(function (entries) {
         entries.forEach(function (e) {
+          if (live) return;
           if (e.isIntersecting && paused) {
             paused = false;
             sing();

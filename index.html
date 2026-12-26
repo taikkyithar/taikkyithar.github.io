@@ -73,9 +73,10 @@ body{background:linear-gradient(180deg,#071a12 0%,#0b1120 45%,#1a0b14 100%)!impo
       </div>
     </div>
 
-    <div class="terminal hacker" aria-hidden="true">
+    <div class="terminal hacker" id="terminal" tabindex="0" role="region" aria-label="Interactive terminal. Press Enter or click to type commands.">
       <div class="term-bar">
         <span class="d r"></span><span class="d y"></span><span class="d g"></span>
+        <span class="term-hint" id="termHint" aria-hidden="true">&#9656; click to type</span>
         <span class="title">taikkyithar@server: ~</span>
       </div>
       <div class="term-body" id="termBody">
@@ -83,7 +84,7 @@ body{background:linear-gradient(180deg,#071a12 0%,#0b1120 45%,#1a0b14 100%)!impo
           Static fallback. The typing engine wipes this and replays it as a live
           session; without JS (or with reduced motion) this is what stands.
         {%- endcomment -%}
-        <div class="term-screen" id="termScreen">
+        <div class="term-screen" id="termScreen" aria-hidden="true">
           <div class="line"><span class="cmd">$</span> whoami</div>
           <div class="line"><span class="val">taikkyithar</span></div>
           <div class="line"><span class="cmd">$</span> cat profile.yml</div>
@@ -96,6 +97,11 @@ body{background:linear-gradient(180deg,#071a12 0%,#0b1120 45%,#1a0b14 100%)!impo
         </div>
       </div>
       <div class="scan" aria-hidden="true"></div>
+      {%- comment -%}
+        The real keyboard target for the interactive shell (assets/js/terminal.js).
+        Kept in the DOM but invisible so phones still raise their keyboard.
+      {%- endcomment %}
+      <input class="term-input" id="termInput" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="send" aria-label="Terminal command" tabindex="-1">
     </div>
   </section>
 
@@ -373,3 +379,33 @@ body{background:linear-gradient(180deg,#071a12 0%,#0b1120 45%,#1a0b14 100%)!impo
   </section>
 
 </div>
+
+{%- comment -%}
+  What the interactive terminal knows about the site: the latest posts and
+  every tool, so `blog`, `tools` and `open` never go stale.
+{%- endcomment %}
+<script type="application/json" id="termData">
+{
+  "posts": [
+    {%- for p in site.posts limit:8 %}
+    { "title": {{ p.title | jsonify }}, "url": {{ p.url | relative_url | jsonify }}, "date": {{ p.date | date: "%Y-%m-%d" | jsonify }} }{% unless forloop.last %},{% endunless %}
+    {%- endfor %}
+  ],
+  "tools": [
+    {%- for g in site.data.tools %}
+    { "group": {{ g.group | jsonify }}, "tools": [
+      {%- for t in g.tools %}
+      { "name": {{ t.name | jsonify }}, "url": {{ t.url | relative_url | jsonify }} }{% unless forloop.last %},{% endunless %}
+      {%- endfor %}
+    ] }{% unless forloop.last %},{% endunless %}
+    {%- endfor %}
+  ],
+  "email": {{ site.social_links.email | jsonify }},
+  "github": {{ site.social_links.github | jsonify }},
+  "linkedin": {{ site.social_links.linkedin | jsonify }},
+  "cv": {{ '/thethtoosan_cv.html' | relative_url | jsonify }},
+  "blog": {{ '/blog/' | relative_url | jsonify }},
+  "toolsPage": {{ '/tools/' | relative_url | jsonify }}
+}
+</script>
+<script src="{{ '/assets/js/terminal.js' | relative_url }}" defer></script>
