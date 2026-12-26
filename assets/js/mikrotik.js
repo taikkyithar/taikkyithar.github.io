@@ -537,7 +537,7 @@
     var addr = needHostCidr(el('hAddr'), 'Gateway address');
     var pool = addr ? needRange(el('hPool'), addr, addr.ip) : '';
     var dnsName = val('hDnsName');
-    if (dnsName && !/^(?=.{1,253}$)([A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?\.)+[A-Za-z][A-Za-z0-9-]{0,62}$/.test(dnsName)) bad(el('hDnsName'), 'Use a name like login.wifi');
+    if (dnsName && !/^(?=.{1,253}$)([A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?\.)+[A-Za-z][A-Za-z0-9-]{0,62}$/.test(dnsName)) bad(el('hDnsName'), 'Use a name like hotspot.lan');
     var plan = val('hPlan');
     if (!plan) bad(el('hPlan'), 'Plan name is required');
     else if (!/^[A-Za-z0-9._\-]{1,40}$/.test(plan)) bad(el('hPlan'), 'Letters, digits, - _ . only');

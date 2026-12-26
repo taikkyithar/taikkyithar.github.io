@@ -408,3 +408,4 @@
   .mt-code { padding: .8rem .85rem; }
   .mt-code code { font-size: .72rem; }
 }
+[data-theme="light"] .mt-out-note.is-bad { color: #dc2626; }
