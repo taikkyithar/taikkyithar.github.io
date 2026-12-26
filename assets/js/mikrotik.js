@@ -259,13 +259,13 @@
     var d = new Date();
     var date = d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2);
     var where = (location.host || 'taikkyithar.github.io') + location.pathname;
-    out.push('# ==================================================================');
+    out.push('# ====================================');
     out.push('# MikroTik RouterOS v' + ver + ' — ' + SCENARIOS[sc].title);
     out.push('# Generated ' + date + ' by ' + where);
     out.push('# Review every line before running it. Paste into a terminal with');
     out.push('# Safe Mode on (Ctrl+X), or upload this file and run:');
     out.push('#   /import file-name=' + SCENARIOS[sc].file);
-    out.push('# ==================================================================');
+    out.push('# ====================================');
   }
 
   /* ---- Home / office ---- */

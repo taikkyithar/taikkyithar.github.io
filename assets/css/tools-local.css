@@ -402,3 +402,9 @@
   color: var(--muted);
 }
 @media (min-width: 761px) { .zg-samples { margin-left: auto; } }
+
+/* Last, so it wins over the base .mt-code rules above. */
+@media (max-width: 620px) {
+  .mt-code { padding: .8rem .85rem; }
+  .mt-code code { font-size: .72rem; }
+}
