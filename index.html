@@ -5,6 +5,46 @@ layout: default
 description: Taikkyithar — IT Support Specialist in Myanmar. A decade from hardware repair to IT administration, now working in Linux, security and networking.
 ---
 
+
+<!-- Christmas + New Year theme -->
+<style>
+body{background:linear-gradient(180deg,#071a12 0%,#0b1120 45%,#1a0b14 100%)!important}
+.grad{background:linear-gradient(90deg,#ff4757,#ffd34d,#2ed573)!important;-webkit-background-clip:text!important;background-clip:text!important;color:transparent!important}
+.btn-primary{background:linear-gradient(90deg,#c0392b,#e74c3c,#f39c12)!important;border-color:#ffd34d!important;color:#fff!important}
+.badge{border-color:#2ed573!important;color:#a7f3c9!important}
+#festive-banner{position:relative;z-index:5;text-align:center;padding:14px 16px;margin:0 auto 10px;max-width:900px;border:1px solid #ffd34d66;border-radius:16px;background:linear-gradient(90deg,#14532dcc,#7f1d1dcc,#14532dcc);color:#fff;font-weight:700}
+#festive-lights{display:flex;justify-content:space-between;padding:6px 10px 0;max-width:1100px;margin:0 auto}
+#festive-lights span{width:12px;height:12px;border-radius:50%;animation:twinkle 1.2s infinite alternate}
+@keyframes twinkle{from{opacity:.35;transform:scale(.8)}to{opacity:1;transform:scale(1.25)}}
+#snow{position:fixed;inset:0;pointer-events:none;z-index:4}
+.festive-links{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:10px}
+.festive-links a{color:#ffd34d;border:1px solid #ffd34d88;border-radius:999px;padding:7px 16px;text-decoration:none}
+</style>
+<div id="festive-lights" aria-hidden="true"></div>
+<div id="festive-banner">🎄 Merry Christmas &amp; Happy New Year 2027 🎆
+  <div class="festive-links">
+    <a href="/vibe-coding/">📘 Vibe Coding စာအုပ်</a>
+    <a href="/vibe-coding/#donate">💛 Donate</a>
+  </div>
+</div>
+<canvas id="snow" aria-hidden="true"></canvas>
+<script>
+(function(){
+  var cols=['#ff4757','#ffd34d','#2ed573','#54a0ff','#ff6b81'];
+  var lights=document.getElementById('festive-lights');
+  for(var i=0;i<28;i++){var s=document.createElement('span');s.style.background=cols[i%cols.length];s.style.boxShadow='0 0 12px '+cols[i%cols.length];s.style.animationDelay=(i*0.09)+'s';lights.appendChild(s);}
+  var c=document.getElementById('snow'),x=c.getContext('2d'),flakes=[];
+  function rs(){c.width=innerWidth;c.height=innerHeight}
+  rs();addEventListener('resize',rs);
+  for(var j=0;j<130;j++)flakes.push({x:Math.random()*innerWidth,y:Math.random()*innerHeight,r:Math.random()*2.6+0.8,s:Math.random()*1.1+0.35,d:Math.random()*1.4-0.7});
+  (function draw(){
+    x.clearRect(0,0,c.width,c.height);x.fillStyle='rgba(255,255,255,0.85)';
+    flakes.forEach(function(f){x.beginPath();x.arc(f.x,f.y,f.r,0,7);x.fill();f.y+=f.s;f.x+=f.d*0.35;if(f.y>c.height){f.y=-4;f.x=Math.random()*c.width}});
+    requestAnimationFrame(draw);
+  })();
+})();
+</script>
+
 <div class="wrap">
 
   <!-- ===== Hero ===== -->
