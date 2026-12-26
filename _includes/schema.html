@@ -178,9 +178,12 @@
   The /tools/ index: a CollectionPage whose ItemList names every tool in the
   order they appear on the page. This is what lets a search engine show the
   individual tools as sitelinks rather than one bare "Tools" result. The list
-  lives in that page's `tools_list:` front matter, beside the cards.
+  is _data/tools.yml, the same file the cards are drawn from, so the two
+  cannot drift apart.
 {%- endcomment -%}
-{%- if page.tools_list and page.tools_list.size > 0 -%}
+{%- if page.tools_index -%}
+{%- assign all_tools = '' | split: '' -%}
+{%- for g in site.data.tools -%}{%- assign all_tools = all_tools | concat: g.tools -%}{%- endfor -%}
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -198,9 +201,9 @@
   "mainEntity": {
     "@type": "ItemList",
     "itemListOrder": "https://schema.org/ItemListOrderAscending",
-    "numberOfItems": {{ page.tools_list.size }},
+    "numberOfItems": {{ all_tools.size }},
     "itemListElement": [
-      {%- for t in page.tools_list %}
+      {%- for t in all_tools %}
       {
         "@type": "ListItem",
         "position": {{ forloop.index }},

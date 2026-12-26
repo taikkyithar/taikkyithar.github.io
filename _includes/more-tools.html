@@ -1,0 +1,21 @@
+{%- comment -%}
+  "More tools" footer for tool pages: every other tool, grouped as on /tools/.
+  Drawn from _data/tools.yml, so a new tool shows up on every page at once.
+  Usage: {% include more-tools.html %}
+{%- endcomment -%}
+<section style="padding-top:2.5rem;">
+  <div class="prose reveal more-tools">
+    <h2>More tools</h2>
+    {%- for g in site.data.tools %}
+    {%- assign others = g.tools | where_exp: "t", "t.url != page.url" -%}
+    {%- if others.size > 0 %}
+    <p><span class="more-tools-group">{{ g.group }}</span>
+      {%- for t in others %}
+      <a href="{{ t.url | relative_url }}">{{ t.name }}</a>{% unless forloop.last %} &middot;{% endunless %}
+      {%- endfor %}
+    </p>
+    {%- endif %}
+    {%- endfor %}
+    <p><a href="{{ '/tools/' | relative_url }}">See all tools &rarr;</a></p>
+  </div>
+</section>

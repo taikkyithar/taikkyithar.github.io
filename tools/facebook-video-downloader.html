@@ -255,20 +255,7 @@ yt-dlp --cookies-from-browser firefox "https://www.facebook.com/watch/?v=1234567
 
   {% include ad-slot.html slot="bottom" %}
 
-  <!-- ===== Related ===== -->
-  <section style="padding-top:2.5rem;">
-    <div class="prose reveal">
-      <h2>More tools</h2>
-      <p>
-        <a href="{{ '/tools/youtube-downloader/' | relative_url }}">YouTube Downloader</a> &middot;
-        <a href="{{ '/tools/qr-generator/' | relative_url }}">QR Code Generator</a> &middot;
-        <a href="{{ '/tools/dns-checker/' | relative_url }}">DNS Checker</a> &middot;
-        <a href="{{ '/tools/ip-checker/' | relative_url }}">What Is My IP</a> &middot;
-        <a href="{{ '/tools/password-generator/' | relative_url }}">Password Generator</a> &middot;
-        <a href="{{ '/tools/uuid-generator/' | relative_url }}">UUID Generator</a>
-      </p>
-    </div>
-  </section>
+  {% include more-tools.html %}
 
 </div>
 

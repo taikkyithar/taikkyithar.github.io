@@ -1,0 +1,212 @@
+---
+layout: default
+title: "SSL Certificate Checker — Expiry, Issuer & Subdomains from CT Logs"
+description: Free SSL certificate checker. Look up any domain's TLS certificates in public Certificate Transparency logs to see the issuer, expiry date, days left, SANs, issuance history and every subdomain that has ever had a certificate.
+permalink: /tools/ssl-certificate-checker/
+tool_name: SSL Certificate Checker
+tool_category: SecurityApplication
+tool_keywords: "ssl certificate checker, ssl expiry checker, certificate transparency search, crt.sh, tls certificate lookup, subdomain finder, ssl certificate history"
+image: /assets/og-tools.png
+last_modified_at: 2026-12-26
+extra_css: [/assets/css/tools-security.css]
+faq:
+  - q: "Does this show the certificate my server is using right now?"
+    a: "Not directly. A web page cannot open a raw TLS connection, so this tool reads the public Certificate Transparency logs, where every publicly trusted certificate is recorded when it is issued. The newest certificate there is usually the one in use, but a server can still be serving an older one, a different one, or none at all. For a live check of what the server actually presents, use the SSL Labs test linked on this page or run openssl s_client."
+  - q: "What is Certificate Transparency?"
+    a: "Certificate Transparency (CT) is a set of public, append-only logs. Browsers like Chrome and Safari only trust a certificate if it has been logged, so every certificate a public authority issues ends up there. That lets anyone audit which certificates exist for a domain, and spot ones they did not ask for."
+  - q: "Why does it say the lookup failed or is rate limited?"
+    a: "The tool uses two free public services. crt.sh has no hard limit but is often overloaded and answers with errors or times out, especially for very large domains. Cert Spotter is fast but allows only a handful of lookups per hour from one IP address without an API key. The tool tries one and falls back to the other; if both fail, wait a little and try again."
+  - q: "Why don't I see old, expired certificates?"
+    a: "Only crt.sh returns the full history. When crt.sh is unavailable the tool falls back to Cert Spotter, which lists certificates that have not expired yet. The source used is shown above the results."
+  - q: "How is this useful for finding subdomains?"
+    a: "Every hostname on a public certificate is logged, so CT logs list subdomains that were never linked anywhere: staging sites, admin panels, VPN gateways and old hosts. That makes CT a standard first step in reconnaissance for penetration tests and bug bounty programmes, and a good way for administrators to find forgotten hosts. Only test systems you are authorised to test."
+  - q: "My certificate expires in less than 30 days. Should I worry?"
+    a: "Not if it renews automatically. Let's Encrypt and most automated certificates are replaced about a month before they expire, and certificate lifetimes are getting shorter industry-wide. If the newest certificate in the logs expires within about two weeks and no newer one has appeared, renewal is probably failing and is worth checking."
+---
+
+<div class="wrap">
+
+  <header class="tool-hero">
+    <a href="{{ '/tools/' | relative_url }}" class="back-link">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M19 12H5M11 18l-6-6 6-6"/></svg>
+      All tools
+    </a>
+
+    <h1>SSL Certificate Checker</h1>
+    <p>Look up a domain's TLS certificates in the public <strong style="color:var(--text);">Certificate Transparency logs</strong>: issuer, <strong style="color:var(--text);">expiry date and days left</strong>, the names each certificate covers, its issuance history, and every <strong style="color:var(--text);">subdomain</strong> that has had a certificate.</p>
+
+    <span class="privacy-note">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+      Runs in your browser — the domain goes only to crt.sh or Cert Spotter
+    </span>
+  </header>
+
+  <section style="padding-top:1.5rem;">
+    <div class="tool-panel reveal">
+
+      <form class="fb-form" id="crtForm" autocomplete="off">
+        <div class="fb-input-wrap">
+          <svg class="fb-input-ico" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg>
+          <input type="text" id="crtInput" name="domain" inputmode="url" spellcheck="false" autocapitalize="off"
+                 placeholder="example.com" aria-label="Domain to look up">
+        </div>
+        <button type="submit" class="btn btn-primary" id="crtGo">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+          Check
+        </button>
+      </form>
+
+      <div class="tool-controls">
+        <div class="field">
+          <label for="crtSource">Source</label>
+          <select id="crtSource">
+            <option value="auto" selected>Auto — crt.sh, then Cert Spotter</option>
+            <option value="crtsh">crt.sh only (full history)</option>
+            <option value="certspotter">Cert Spotter only (valid certificates)</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Options</label>
+          <div class="switches">
+            <label class="switch">
+              <input type="checkbox" id="crtSubs" checked>
+              <span class="track"></span>
+              Include subdomains
+            </label>
+          </div>
+        </div>
+      </div>
+
+      <p class="fb-error" id="crtError" role="alert"></p>
+
+      <div class="fb-status" id="crtStatus" hidden>
+        <span class="fb-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+        <span id="crtStatusText">Searching the logs…</span>
+      </div>
+
+      <div id="crtOut" hidden aria-live="polite">
+
+        <div class="sec-block">
+          <h2 class="sec-h"><span id="crtLatestTitle">Latest certificate</span> <span class="sec-h-aside crt-src" id="crtSrc"></span></h2>
+          <div id="crtLatest"></div>
+          <p class="sec-note" id="crtIssuedNote">
+            These are certificates that were <strong>issued</strong> for this name, as recorded in public CT logs &mdash;
+            not necessarily the one the server is presenting right now. For a live check, run the
+            <a id="crtLabs" href="https://www.ssllabs.com/ssltest/" rel="noopener" target="_blank">SSL Labs server test</a>.
+          </p>
+        </div>
+
+        <div class="sec-block" id="crtIssuersBlock">
+          <h2 class="sec-h">Issuers</h2>
+          <div class="sec-chips" id="crtIssuers"></div>
+        </div>
+
+        <div class="sec-block">
+          <h2 class="sec-h">Certificate history <span class="sec-h-aside" id="crtHistCount"></span></h2>
+          <div class="sec-table-wrap">
+            <table class="sec-table stack">
+              <thead><tr><th class="nowrap">Issued</th><th class="nowrap">Expires</th><th>Issuer</th><th>Names</th><th>Status</th></tr></thead>
+              <tbody id="crtHist"></tbody>
+            </table>
+          </div>
+          <div class="sec-actions crt-more">
+            <button type="button" class="btn btn-ghost" id="crtHistMore" hidden>Show all</button>
+            <button type="button" class="btn btn-ghost" id="crtPageMore" hidden>Load more from Cert Spotter</button>
+          </div>
+        </div>
+
+        <div class="sec-block" id="crtSubsBlock">
+          <h2 class="sec-h">Subdomains discovered <span class="sec-h-aside" id="crtSubCount"></span></h2>
+          <div class="sec-chips" id="crtSubList"></div>
+          <div class="sec-actions">
+            <button type="button" class="btn btn-ghost" id="crtSubMore" hidden>Show all</button>
+            <button type="button" class="copy-btn" id="crtSubCopy">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>
+              <span>Copy list</span>
+            </button>
+            <button type="button" class="copy-btn" id="crtSubDl">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>
+              <span>Download .txt</span>
+            </button>
+          </div>
+          <p class="sec-note">Every hostname from every certificate, wildcards stripped and duplicates removed. Useful for recon in an authorised test,
+          or for finding hosts you forgot were public. A name being listed does not mean it still resolves.</p>
+        </div>
+      </div>
+
+      <p class="fb-foot">
+        Data from <a href="https://crt.sh/" rel="noopener" target="_blank">crt.sh</a> (Sectigo) and
+        <a href="https://sslmate.com/certspotter/" rel="noopener" target="_blank">Cert Spotter</a> (SSLMate). Both are free,
+        public and sometimes slow or rate-limited; the tool falls back from one to the other.
+      </p>
+
+    </div>
+  </section>
+
+  <!-- ===== Steps ===== -->
+  <section style="padding-top:3rem;">
+    <div class="prose reveal">
+      <h2 id="how-to">How to check a domain's SSL certificate</h2>
+      <ol class="fb-steps">
+        <li><strong>Type the domain</strong>, such as <code>example.com</code>. A full URL works too; only the hostname is used.</li>
+        <li><strong>Press Check.</strong> The tool searches the Certificate Transparency logs, through crt.sh first and Cert Spotter if crt.sh is down.</li>
+        <li><strong>Read the latest certificate:</strong> who issued it, when it expires and how many days are left.</li>
+        <li><strong>Scroll down</strong> for the issuance history and the list of subdomains found in the logs.</li>
+      </ol>
+
+      <h2>Why a browser tool reads CT logs instead of the server</h2>
+      <p>To see the certificate a server presents, you have to open a TLS connection to it. JavaScript in a web page cannot do that: it can only make HTTPS requests, and the browser keeps the certificate details to itself. Rather than send your lookups through a server of mine, this tool asks the public CT logs, which record every certificate issued by a publicly trusted authority since 2018.</p>
+      <p>The trade-off: you see what was <strong>issued</strong>, not what is <strong>installed</strong>. A forgotten old certificate on a load balancer, a private-CA certificate, or a server that never installed its renewed certificate will not show up as such here.</p>
+
+      <h2>Check the live certificate yourself</h2>
+      <pre><code>{% raw %}# Dates, subject and issuer of the certificate a server presents
+openssl s_client -connect example.com:443 -servername example.com </dev/null 2>/dev/null \
+  | openssl x509 -noout -subject -issuer -dates -ext subjectAltName
+
+# PowerShell (Windows)
+$t = [Net.Sockets.TcpClient]::new('example.com', 443)
+$s = [Net.Security.SslStream]::new($t.GetStream(), $false, { $true })
+$s.AuthenticateAsClient('example.com'); $c = [Security.Cryptography.X509Certificates.X509Certificate2]$s.RemoteCertificate
+$c | Select-Object Subject, Issuer, NotBefore, NotAfter; $t.Close(){% endraw %}</code></pre>
+
+      <h2>Reading the expiry status</h2>
+      <table>
+        <thead><tr><th>Days left</th><th>Status</th><th>What to do</th></tr></thead>
+        <tbody>
+          <tr><td>More than 30</td><td><span class="t-ok">Valid</span></td><td>Nothing.</td></tr>
+          <tr><td>8 – 30</td><td><span class="t-warn">Renew soon</span></td><td>Normal for auto-renewed certificates. If you renew by hand, do it now.</td></tr>
+          <tr><td>0 – 7</td><td><span class="t-bad">Expiring</span></td><td>If no newer certificate has been issued, renewal is probably failing.</td></tr>
+          <tr><td>Below 0</td><td><span class="t-bad">Expired</span></td><td>Browsers show a full-page warning for any site still using it.</td></tr>
+        </tbody>
+      </table>
+
+      <h2>Spotting certificates you did not ask for</h2>
+      <p>CT exists so domain owners can see every certificate issued in their name. If the history shows an issuer you do not use, or names you do not recognise, find out who requested it. A <code>CAA</code> DNS record limits which authorities may issue for your domain &mdash; check yours with the <a href="{{ '/tools/dns-checker/' | relative_url }}">DNS checker</a>. For ongoing alerts, Cert Spotter and other CT monitors can email you whenever a new certificate appears.</p>
+    </div>
+  </section>
+
+  <!-- ===== FAQ ===== -->
+  <section style="padding-top:2.5rem;">
+    <div class="prose reveal">
+      <h2 id="faq">Frequently asked questions</h2>
+      <div class="faq-list">
+        {%- for item in page.faq %}
+        <details class="faq-item"{% if forloop.first %} open{% endif %}>
+          <summary>{{ item.q }}</summary>
+          <p>{{ item.a }}</p>
+        </details>
+        {%- endfor %}
+      </div>
+    </div>
+  </section>
+
+  {% include more-tools.html %}
+
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite">
+  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
+  <span id="toastText">Copied</span>
+</div>
+
+<script src="{{ '/assets/js/cert-search.js' | relative_url }}" defer></script>

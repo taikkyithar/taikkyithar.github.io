@@ -1,0 +1,197 @@
+---
+layout: default
+title: "Image Compressor & Converter — JPG, PNG, WebP"
+description: Free image compressor and converter. Shrink JPG, PNG and WebP photos, resize them, convert between formats and strip EXIF location data — several at once, all in your browser with nothing uploaded.
+permalink: /tools/image-compressor/
+tool_name: Image Compressor & Converter
+tool_category: MultimediaApplication
+tool_keywords: "image compressor, compress jpg, compress png, convert png to webp, jpg to webp, resize image, reduce image size, remove exif data, png to jpg"
+image: /assets/og-tools.png
+last_modified_at: 2026-12-26
+extra_css: [/assets/css/tools-files.css]
+faq:
+  - q: "Are my photos uploaded to a server?"
+    a: "No. Each image is decoded, resized and re-encoded by your own browser, using the same canvas features a web page uses to draw graphics. Nothing is sent anywhere, there is no account and no analytics, so private photos stay on your device."
+  - q: "Which format should I choose?"
+    a: "WebP is the best general choice for the web: it is usually 25–35% smaller than a JPEG of the same visual quality and every current browser shows it. Choose JPEG when the picture must open everywhere, including old software and some upload forms. Choose PNG only for screenshots, logos and graphics with sharp edges or transparency; for photos it makes much larger files."
+  - q: "What quality setting should I use?"
+    a: "Around 75–85 looks the same as the original for most photos and cuts the size a lot. Below about 60 you start to see blocky areas and smeared detail, especially in skies and skin. Drag the slider on the preview to compare before and after at the setting you picked."
+  - q: "Why did my image get bigger?"
+    a: "Re-encoding an image that was already well compressed, or turning a small graphic into a lossless PNG, can produce a larger file. The tool says when that happens and offers the original instead, and Download all puts the original in the ZIP for those images when the format and size are unchanged."
+  - q: "Does it remove EXIF data and GPS location?"
+    a: "Yes. The picture is redrawn on a canvas and encoded fresh, so the output contains only the pixels: no camera model, no date taken and no GPS coordinates. The photo is turned the right way up first, so removing the orientation tag does not leave it sideways."
+  - q: "Can it open HEIC photos from an iPhone?"
+    a: "Only if your browser can decode HEIC. Safari on a Mac, iPhone or iPad can, so HEIC files convert to JPEG or WebP there. Chrome, Edge and Firefox on Windows and Android cannot, and the tool will tell you; on an iPhone you can also set Camera, Formats to Most Compatible to take JPEGs instead."
+---
+
+<div class="wrap">
+
+  <header class="tool-hero">
+    <a href="{{ '/tools/' | relative_url }}" class="back-link">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M19 12H5M11 18l-6-6 6-6"/></svg>
+      All tools
+    </a>
+
+    <h1>Image Compressor &amp; Converter</h1>
+    <p>Shrink <strong style="color:var(--text);">JPG, PNG and WebP</strong> images, resize them and convert between formats &mdash; one or many at once. Compare before and after, then download each image or <strong style="color:var(--text);">all of them as a ZIP</strong>.</p>
+
+    <span class="privacy-note">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+      Compressed in your browser — photos are never uploaded
+    </span>
+  </header>
+
+  <section style="padding-top:1.5rem;">
+    <div class="tool-panel reveal">
+
+      <div class="tf-pane">
+        <label class="tf-drop" id="imgDrop">
+          <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg>
+          <strong>Drop images here or click to choose</strong>
+          <span>JPG, PNG, WebP, GIF (first frame), AVIF, BMP — and HEIC where your browser can open it. Several at once is fine.</span>
+          <input type="file" id="imgInput" accept="image/*,.heic,.heif" multiple aria-label="Choose images to compress">
+        </label>
+      </div>
+
+      <div class="tool-controls">
+        <div class="field">
+          <label for="imgFormat">Convert to</label>
+          <select id="imgFormat">
+            <option value="image/webp">WebP</option>
+            <option value="image/jpeg">JPEG</option>
+            <option value="image/png">PNG (lossless)</option>
+            <option value="image/avif" hidden disabled>AVIF</option>
+            <option value="same">Same as original</option>
+          </select>
+        </div>
+
+        <div class="field tf-slider">
+          <label for="imgQuality">Quality</label>
+          <div class="slider-row">
+            <input type="range" class="slider" id="imgQuality" min="10" max="100" step="1" value="80" aria-describedby="imgQualityVal">
+            <span class="slider-value" id="imgQualityVal">80</span>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="imgMaxW">Max size (px)</label>
+          <div class="tf-size-inputs">
+            <input type="number" class="tf-input" id="imgMaxW" min="1" max="20000" step="1" inputmode="numeric" placeholder="width" aria-label="Maximum width in pixels">
+            <span aria-hidden="true">×</span>
+            <input type="number" class="tf-input" id="imgMaxH" min="1" max="20000" step="1" inputmode="numeric" placeholder="height" aria-label="Maximum height in pixels">
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="imgPreset">Quick size</label>
+          <select id="imgPreset">
+            <option value="">Keep size</option>
+            <option value="3840">4K · 3840 px</option>
+            <option value="2560">2560 px</option>
+            <option value="1920">Full HD · 1920 px</option>
+            <option value="1280">1280 px</option>
+            <option value="800">800 px</option>
+            <option value="custom" hidden>Custom</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="tf-pane" style="gap:.6rem;">
+        <p class="tf-sub" id="imgFormatNote">Re-encoding removes all metadata &mdash; EXIF, camera details and <strong>GPS location</strong>. Photos are turned upright first.</p>
+        <p class="qr-note qr-note-error tf-msg" id="imgErr" role="alert"></p>
+      </div>
+
+      <div class="tf-pane" id="imgResults" hidden>
+        <div class="tf-summary">
+          <p class="tf-stats" id="imgSummary" aria-live="polite"></p>
+          <div class="tf-actions" style="margin-left:auto;">
+            <button type="button" class="btn btn-ghost" id="imgClear">Clear all</button>
+            <button type="button" class="btn btn-primary" id="imgZip">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>
+              <span>Download all (ZIP)</span>
+            </button>
+          </div>
+        </div>
+        <div class="tf-imgs" id="imgList"></div>
+      </div>
+
+      <p class="fb-foot">
+        Images are decoded and re-encoded by <strong>your browser's canvas</strong> &mdash; nothing leaves this device.
+        Results depend on the browser's encoder, so the same settings can give slightly different sizes in Chrome,
+        Firefox and Safari.
+      </p>
+
+    </div>
+  </section>
+
+  <!-- ===== How to ===== -->
+  <section style="padding-top:3rem;">
+    <div class="prose reveal">
+      <h2 id="how-to">How to compress an image</h2>
+      <ol class="fb-steps">
+        <li><strong>Drop your images</strong> into the box, or click it to choose them. You can add more at any time.</li>
+        <li><strong>Pick a format and quality.</strong> WebP at 80 is a good start for the web; JPEG for maximum
+        compatibility. Every image updates as soon as you change a setting.</li>
+        <li><strong>Resize if you need to.</strong> Enter a maximum width and/or height, or pick a quick size. The
+        aspect ratio is always kept and small images are never enlarged.</li>
+        <li><strong>Compare and download.</strong> Drag across a preview to see before and after, check the size saved,
+        then download one image or all of them as a ZIP.</li>
+      </ol>
+
+      <h2>Formats compared</h2>
+      <table>
+        <thead><tr><th>Format</th><th>Best for</th><th>Notes</th></tr></thead>
+        <tbody>
+          <tr><td>WebP</td><td>Photos and graphics on websites</td><td>Usually 25–35% smaller than JPEG at the same look. Keeps transparency.</td></tr>
+          <tr><td>JPEG</td><td>Photos that must open anywhere</td><td>Email, print shops, old software. No transparency &mdash; it becomes white.</td></tr>
+          <tr><td>PNG</td><td>Screenshots, logos, text</td><td>Lossless, so the quality slider does nothing. Big for photos.</td></tr>
+          <tr><td>AVIF</td><td>The smallest photos</td><td>Offered only if your browser can encode it &mdash; most can show AVIF, few can create it.</td></tr>
+        </tbody>
+      </table>
+
+      <h2>What happens to your photo</h2>
+      <ul>
+        <li><strong>Orientation is fixed.</strong> Phones save many photos sideways with a tag saying "rotate me". The
+        browser applies that tag while decoding, so the output is stored upright and needs no tag.</li>
+        <li><strong>Metadata is removed.</strong> Camera model, date taken, editing software and GPS coordinates are
+        all gone &mdash; useful before posting a photo taken at home. Colour profiles are dropped too, so photos in a wide
+        colour space such as Display P3 may look slightly less saturated.</li>
+        <li><strong>Animation is not kept.</strong> Animated GIFs and WebPs become a still image of the first frame.</li>
+        <li><strong>Very large images</strong> are limited to about 16.7 megapixels (4096 × 4096) on iPhone and iPad,
+        because Safari does not allow bigger canvases there; the tool scales them down and says so.</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- ===== FAQ ===== -->
+  <section style="padding-top:2.5rem;">
+    <div class="prose reveal">
+      <h2 id="faq">Frequently asked questions</h2>
+      <div class="faq-list">
+        {%- for item in page.faq %}
+        <details class="faq-item"{% if forloop.first %} open{% endif %}>
+          <summary>{{ item.q }}</summary>
+          <p>{{ item.a }}</p>
+        </details>
+        {%- endfor %}
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== Related ===== -->
+  <section style="padding-top:2.5rem;">
+    <div class="prose reveal">
+      <h2>More tools</h2>
+      <!-- more-tools -->
+      <p><a href="{{ '/tools/' | relative_url }}">See all tools</a> &mdash; free, private utilities that run in your browser.</p>
+    </div>
+  </section>
+
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite">
+  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
+  <span id="toastText">Copied</span>
+</div>
+
+<script src="{{ '/assets/js/image-compressor.js' | relative_url }}" defer></script>

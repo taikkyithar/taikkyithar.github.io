@@ -1,0 +1,327 @@
+---
+layout: default
+title: "Base64 Encoder & Decoder — Text, Files & URL Encoding"
+description: Free Base64 and URL encoder and decoder. Convert text with full UTF-8 support, standard or URL-safe Base64, turn files into Base64 or data URIs, and save Base64 back to a file — all in your browser.
+permalink: /tools/base64-encoder/
+tool_name: Base64 & URL Encoder / Decoder
+tool_category: DeveloperApplication
+tool_keywords: "base64 encode, base64 decode, base64 to image, image to base64, data uri generator, url encode, url decode, base64url, percent encoding"
+image: /assets/og-tools.png
+last_modified_at: 2026-12-26
+extra_css: [/assets/css/tools-files.css]
+faq:
+  - q: "Is Base64 encryption?"
+    a: "No. Base64 is an encoding: anyone can turn it back into the original with a decoder like this one, and no key is involved. It exists to carry binary data through systems that only accept text, such as email, JSON or a URL. Never use it to hide a password or a secret."
+  - q: "Why does my Base64 come out wrong for Burmese, Thai or emoji?"
+    a: "The browser's built-in btoa() only accepts characters with codes up to 255, so many tools either throw an error or encode each character incorrectly. This page converts the text to UTF-8 bytes first and encodes those bytes, which is what every other language and server expects. Decoding works the same way in reverse."
+  - q: "What is URL-safe Base64 (Base64url)?"
+    a: "It is the same encoding with two characters swapped: - instead of + and _ instead of /, so the result can sit in a URL or a file name without being percent-encoded. The trailing = padding is usually dropped as well. JWT tokens use this form. The decoder here accepts both forms, with or without padding."
+  - q: "Why is the Base64 version of my file bigger?"
+    a: "Base64 writes every 3 bytes as 4 characters, so the output is about 33% larger than the file, plus a few bytes of padding. That is why data URIs suit small icons and images, and large images are better served as normal files."
+  - q: "Should I use encodeURIComponent or encodeURI?"
+    a: "Use encodeURIComponent for a single piece of a URL, such as a search term or a query-string value: it also encodes characters like /, ?, & and = that would otherwise change the meaning of the URL. Use encodeURI only for a complete URL that already has the right structure and just needs spaces and non-English characters encoded."
+  - q: "Are my text and files uploaded anywhere?"
+    a: "No. Every conversion runs in JavaScript in your browser. Text and files never leave your device, there is no server behind this page and no analytics. You can turn off your internet connection after the page loads and it keeps working."
+---
+
+<div class="wrap">
+
+  <header class="tool-hero">
+    <a href="{{ '/tools/' | relative_url }}" class="back-link">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M19 12H5M11 18l-6-6 6-6"/></svg>
+      All tools
+    </a>
+
+    <h1>Base64 &amp; URL Encoder / Decoder</h1>
+    <p>Encode and decode <strong style="color:var(--text);">Base64</strong> with proper UTF-8 support, standard or URL-safe. Percent-encode URLs, turn a <strong style="color:var(--text);">file into Base64 or a data URI</strong>, and save Base64 back to a file.</p>
+
+    <span class="privacy-note">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+      Runs in your browser — text and files are never uploaded
+    </span>
+  </header>
+
+  <section style="padding-top:1.5rem;">
+    <div class="tool-panel reveal">
+
+      <div class="qr-tabs" role="tablist" aria-label="Conversion type">
+        <button type="button" class="qr-tab is-active" role="tab" aria-selected="true" aria-controls="b64PaneText" id="b64TabText" data-pane="text">Base64 text</button>
+        <button type="button" class="qr-tab" role="tab" aria-selected="false" aria-controls="b64PaneUrl" id="b64TabUrl" data-pane="url">URL encode</button>
+        <button type="button" class="qr-tab" role="tab" aria-selected="false" aria-controls="b64PaneFile" id="b64TabFile" data-pane="file">File → Base64</button>
+        <button type="button" class="qr-tab" role="tab" aria-selected="false" aria-controls="b64PaneOut" id="b64TabOut" data-pane="tofile">Base64 → File</button>
+      </div>
+
+      <!-- ===== Base64 text ===== -->
+      <div class="tf-pane" id="b64PaneText" role="tabpanel" aria-labelledby="b64TabText" data-pane="text">
+        <div class="tf-row" style="align-items:center;">
+          <div class="tf-seg" role="group" aria-label="Direction">
+            <button type="button" class="is-active" data-mode="encode" aria-pressed="true">Encode</button>
+            <button type="button" data-mode="decode" aria-pressed="false">Decode</button>
+          </div>
+          <div class="switches" id="b64Opts">
+            <label class="switch">
+              <input type="checkbox" id="b64UrlSafe">
+              <span class="track"></span>
+              URL-safe
+            </label>
+            <label class="switch">
+              <input type="checkbox" id="b64Pad" checked>
+              <span class="track"></span>
+              Padding =
+            </label>
+            <label class="switch">
+              <input type="checkbox" id="b64Wrap">
+              <span class="track"></span>
+              Wrap at 76
+            </label>
+          </div>
+        </div>
+
+        <div class="tf-io">
+          <div class="tf-io-col">
+            <div class="tf-io-head">
+              <label class="tf-label" for="b64In" id="b64InLabel">Text</label>
+              <button type="button" class="copy-btn" id="b64Clear">Clear</button>
+            </div>
+            <textarea class="tf-textarea" id="b64In" spellcheck="false" placeholder="Type or paste text — try မင်္ဂလာပါ 👋"></textarea>
+            <p class="tf-stats" id="b64InStats">0 characters</p>
+          </div>
+          <button type="button" class="tf-swap" id="b64Swap" aria-label="Swap: use the result as the input and reverse the direction" title="Swap">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4 3 8l4 4"/><path d="M3 8h14"/><path d="m17 20 4-4-4-4"/><path d="M21 16H7"/></svg>
+          </button>
+          <div class="tf-io-col">
+            <div class="tf-io-head">
+              <span class="tf-label" id="b64OutLabel">Base64</span>
+              <button type="button" class="copy-btn" id="b64Copy">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>
+                <span>Copy</span>
+              </button>
+            </div>
+            <textarea class="tf-textarea" id="b64Out" readonly spellcheck="false" aria-labelledby="b64OutLabel" placeholder="The result appears here as you type"></textarea>
+            <p class="tf-stats" id="b64OutStats">&nbsp;</p>
+          </div>
+        </div>
+
+        <p class="qr-note qr-note-error tf-msg" id="b64Err" role="alert"></p>
+        <p class="qr-note qr-note-warn tf-msg" id="b64Warn" role="status"></p>
+      </div>
+
+      <!-- ===== URL encode ===== -->
+      <div class="tf-pane" id="b64PaneUrl" role="tabpanel" aria-labelledby="b64TabUrl" data-pane="url" hidden>
+        <div class="tf-row" style="align-items:center;">
+          <div class="tf-seg" role="group" aria-label="Direction">
+            <button type="button" class="is-active" data-mode="encode" aria-pressed="true">Encode</button>
+            <button type="button" data-mode="decode" aria-pressed="false">Decode</button>
+          </div>
+          <select class="tf-select" id="urlKind" aria-label="What you are encoding">
+            <option value="component" selected>A value or query parameter (encodeURIComponent)</option>
+            <option value="uri">A whole URL (encodeURI)</option>
+          </select>
+          <div class="switches">
+            <label class="switch">
+              <input type="checkbox" id="urlPlus">
+              <span class="track"></span>
+              <span id="urlPlusText">Spaces as +</span>
+            </label>
+          </div>
+        </div>
+
+        <div class="tf-io">
+          <div class="tf-io-col">
+            <div class="tf-io-head">
+              <label class="tf-label" for="urlIn" id="urlInLabel">Text</label>
+              <button type="button" class="copy-btn" id="urlClear">Clear</button>
+            </div>
+            <textarea class="tf-textarea" id="urlIn" spellcheck="false" placeholder="e.g. café & croissants / 50% off?"></textarea>
+            <p class="tf-stats" id="urlInStats">0 characters</p>
+          </div>
+          <button type="button" class="tf-swap" id="urlSwap" aria-label="Swap: use the result as the input and reverse the direction" title="Swap">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4 3 8l4 4"/><path d="M3 8h14"/><path d="m17 20 4-4-4-4"/><path d="M21 16H7"/></svg>
+          </button>
+          <div class="tf-io-col">
+            <div class="tf-io-head">
+              <span class="tf-label" id="urlOutLabel">Encoded</span>
+              <button type="button" class="copy-btn" id="urlCopy">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>
+                <span>Copy</span>
+              </button>
+            </div>
+            <textarea class="tf-textarea" id="urlOut" readonly spellcheck="false" aria-labelledby="urlOutLabel" placeholder="The result appears here as you type"></textarea>
+            <p class="tf-stats" id="urlOutStats">&nbsp;</p>
+          </div>
+        </div>
+
+        <p class="qr-note qr-note-error tf-msg" id="urlErr" role="alert"></p>
+      </div>
+
+      <!-- ===== File → Base64 ===== -->
+      <div class="tf-pane" id="b64PaneFile" role="tabpanel" aria-labelledby="b64TabFile" data-pane="file" hidden>
+        <label class="tf-drop" id="fileDrop">
+          <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M12 18v-6M9 15l3-3 3 3"/></svg>
+          <strong>Drop a file here or click to choose</strong>
+          <span>Any type — images, fonts, PDFs. Up to 100 MB; it stays on your device.</span>
+          <input type="file" id="fileInput" aria-label="Choose a file to convert to Base64">
+        </label>
+
+        <ul class="tf-files" id="fileInfo"></ul>
+
+        <div class="tf-row" id="fileOpts" hidden style="align-items:center;">
+          <div class="switches">
+            <label class="switch">
+              <input type="checkbox" id="fileDataUri" checked>
+              <span class="track"></span>
+              Data URI (data:…;base64,)
+            </label>
+            <label class="switch">
+              <input type="checkbox" id="fileWrap">
+              <span class="track"></span>
+              Wrap at 76
+            </label>
+          </div>
+        </div>
+
+        <textarea class="tf-textarea" id="fileOut" readonly spellcheck="false" aria-label="Base64 of the file" placeholder="The Base64 text of your file appears here" hidden></textarea>
+        <p class="tf-stats" id="fileStats" hidden></p>
+        <p class="qr-note qr-note-warn tf-msg" id="fileWarn" role="status"></p>
+        <p class="qr-note qr-note-error tf-msg" id="fileErr" role="alert"></p>
+
+        <div class="tf-actions" id="fileActions" hidden>
+          <button type="button" class="btn btn-primary" id="fileCopy">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>
+            Copy
+          </button>
+          <button type="button" class="btn btn-ghost" id="fileSave">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>
+            Download .txt
+          </button>
+          <button type="button" class="btn btn-ghost" id="fileCss" hidden>Copy as CSS url()</button>
+          <button type="button" class="btn btn-ghost" id="fileImg" hidden>Copy as &lt;img&gt;</button>
+        </div>
+      </div>
+
+      <!-- ===== Base64 → File ===== -->
+      <div class="tf-pane" id="b64PaneOut" role="tabpanel" aria-labelledby="b64TabOut" data-pane="tofile" hidden>
+        <div class="tf-io-col">
+          <div class="tf-io-head">
+            <label class="tf-label" for="outIn">Base64 or data URI</label>
+            <button type="button" class="copy-btn" id="outClear">Clear</button>
+          </div>
+          <textarea class="tf-textarea" id="outIn" spellcheck="false" placeholder="data:image/png;base64,iVBORw0KGgo…  or just  iVBORw0KGgo…"></textarea>
+        </div>
+
+        <p class="qr-note qr-note-error tf-msg" id="outErr" role="alert"></p>
+
+        <ul class="tf-files" id="outInfo"></ul>
+        <div class="tf-preview" id="outPreview" hidden><img id="outImg" alt="Preview of the decoded image"></div>
+
+        <div class="tf-row" id="outSaveRow" hidden>
+          <div class="field tf-grow">
+            <label for="outName">File name</label>
+            <input type="text" class="tf-input" id="outName" spellcheck="false" value="decoded.bin">
+          </div>
+          <button type="button" class="btn btn-primary" id="outSave">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>
+            Download file
+          </button>
+        </div>
+      </div>
+
+      <p class="fb-foot">
+        Everything is converted by JavaScript <strong>in this browser tab</strong> &mdash; nothing you type or drop here
+        is sent to a server. Base64 is an encoding, not encryption: anyone can decode it.
+      </p>
+
+    </div>
+  </section>
+
+  <!-- ===== How to ===== -->
+  <section style="padding-top:3rem;">
+    <div class="prose reveal">
+      <h2 id="how-to">How to encode or decode Base64</h2>
+      <ol class="fb-steps">
+        <li><strong>Pick a tab.</strong> <em>Base64 text</em> for strings, <em>URL encode</em> for percent-encoding,
+        <em>File → Base64</em> to turn an image or any file into text, and <em>Base64 → File</em> to get the file back.</li>
+        <li><strong>Choose Encode or Decode</strong>, then type or paste. The result updates as you type; the swap button
+        moves the result into the input and reverses the direction.</li>
+        <li><strong>Set the options</strong> if the receiving system needs them &mdash; URL-safe characters, no padding,
+        or 76-character lines for email (MIME).</li>
+        <li><strong>Copy the result</strong>, or download it. In <em>Base64 → File</em> the file type is detected from the
+        data URI or from the first bytes of the data, and images get a preview before you save.</li>
+      </ol>
+
+      <h2>What Base64 is</h2>
+      <p>Base64 writes binary data using 64 safe characters &mdash; <code>A–Z</code>, <code>a–z</code>, <code>0–9</code>,
+      <code>+</code> and <code>/</code>. Every 3 bytes become 4 characters, so the encoded text is about
+      <strong>33% larger</strong> than the original. When the input is not a multiple of 3 bytes, one or two
+      <code>=</code> signs pad the end.</p>
+      <pre><code>{% raw %}"Hi!"      →  SGkh
+"Hi"       →  SGk=
+"မင်္ဂလာပါ"  →  4YCZ4YCE4YC64YC54YCC4YCc4YCs4YCV4YCr     (UTF-8 bytes, then Base64){% endraw %}</code></pre>
+
+      <h2>Standard vs URL-safe Base64</h2>
+      <table>
+        <thead><tr><th></th><th>Standard (RFC 4648 §4)</th><th>URL-safe / Base64url (§5)</th></tr></thead>
+        <tbody>
+          <tr><td>Characters 62 and 63</td><td><code>+</code> and <code>/</code></td><td><code>-</code> and <code>_</code></td></tr>
+          <tr><td>Padding</td><td>Usually kept</td><td>Usually dropped</td></tr>
+          <tr><td>Used by</td><td>Email (MIME), data URIs, PEM keys, most APIs</td><td>JWT, URLs, file names, WebAuthn</td></tr>
+        </tbody>
+      </table>
+      <p>The decoder on this page accepts both alphabets, with or without padding, and ignores spaces and line breaks.</p>
+
+      <h2>encodeURIComponent vs encodeURI</h2>
+      <table>
+        <thead><tr><th>Input</th><th>encodeURIComponent</th><th>encodeURI</th></tr></thead>
+        <tbody>
+          <tr><td><code>a b</code></td><td><code>a%20b</code></td><td><code>a%20b</code></td></tr>
+          <tr><td><code>a/b?c=d&amp;e</code></td><td><code>a%2Fb%3Fc%3Dd%26e</code></td><td><code>a/b?c=d&amp;e</code></td></tr>
+          <tr><td><code>café</code></td><td><code>caf%C3%A9</code></td><td><code>caf%C3%A9</code></td></tr>
+          <tr><td>Use it for</td><td>One value inside a URL</td><td>A whole URL that is already put together</td></tr>
+        </tbody>
+      </table>
+      <p><strong>Spaces as +</strong> gives the <code>application/x-www-form-urlencoded</code> format that HTML forms
+      and <code>URLSearchParams</code> use: spaces become <code>+</code> and <code>!'()~</code> are encoded too. When
+      decoding, the same switch turns <code>+</code> back into spaces.</p>
+
+      <h2>When a data URI makes sense</h2>
+      <ul>
+        <li><strong>Good for:</strong> small icons, tiny background images and fonts inlined into CSS or an HTML email,
+        where saving one request matters more than 33% more bytes.</li>
+        <li><strong>Not for:</strong> photos and large images. They can't be cached separately, they make the HTML or CSS
+        heavier for every page, and they arrive later than a normal image would.</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- ===== FAQ ===== -->
+  <section style="padding-top:2.5rem;">
+    <div class="prose reveal">
+      <h2 id="faq">Frequently asked questions</h2>
+      <div class="faq-list">
+        {%- for item in page.faq %}
+        <details class="faq-item"{% if forloop.first %} open{% endif %}>
+          <summary>{{ item.q }}</summary>
+          <p>{{ item.a }}</p>
+        </details>
+        {%- endfor %}
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== Related ===== -->
+  <section style="padding-top:2.5rem;">
+    <div class="prose reveal">
+      <h2>More tools</h2>
+      <!-- more-tools -->
+      <p><a href="{{ '/tools/' | relative_url }}">See all tools</a> &mdash; free, private utilities that run in your browser.</p>
+    </div>
+  </section>
+
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite">
+  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
+  <span id="toastText">Copied</span>
+</div>
+
+<script src="{{ '/assets/js/base64.js' | relative_url }}" defer></script>

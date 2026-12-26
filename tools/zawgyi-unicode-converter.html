@@ -1,0 +1,209 @@
+---
+layout: default
+title: "Zawgyi to Unicode Converter — Burmese Font Converter"
+description: Free Zawgyi ↔ Unicode converter for Burmese (Myanmar) text. Paste text and it detects the encoding with Google's Zawgyi detector, then converts it live in your browser. Nothing is uploaded.
+permalink: /tools/zawgyi-unicode-converter/
+tool_name: Zawgyi Unicode Converter
+tool_category: UtilitiesApplication
+tool_keywords: "zawgyi to unicode, unicode to zawgyi, zawgyi converter, myanmar font converter, burmese unicode converter, zawgyi detector, ဇော်ဂျီ ယူနီကုဒ်"
+image: /assets/og-tools.png
+last_modified_at: 2026-12-26
+extra_css: [/assets/css/tools-local.css]
+faq:
+  - q: "How do I know if my text is Zawgyi or Unicode?"
+    a: "Paste it into the box above. The converter runs Google's open-source Zawgyi detector, a statistical model trained on real Burmese text, and shows the probability that the text is Zawgyi. Above 95% it is almost certainly Zawgyi, below 5% almost certainly Unicode. Short text such as a single word can be genuinely ambiguous, because many words are spelled with the same code points in both encodings."
+  - q: "Why does the Zawgyi text look broken?"
+    a: "Zawgyi only displays correctly with a Zawgyi font. Modern phones and computers ship Unicode Burmese fonts, which draw Zawgyi text with vowels in the wrong place, stray circles and boxes. That is expected: the text itself is fine. If you have the Zawgyi-One font installed, this page uses it for the Zawgyi box automatically."
+  - q: "Why does Unicode text look broken on my phone?"
+    a: "Some older Android phones sold in Myanmar use a Zawgyi font as the system font. On those phones Unicode text looks scrambled instead. Switch the phone to a Unicode font in its display or font settings; most phones sold in Myanmar have offered one since the 2019 switch."
+  - q: "Is the conversion always perfect?"
+    a: "No. Zawgyi is a font hack, not an encoding standard, so the same word can be typed several ways in Zawgyi, and conversion has to guess with a list of rewrite rules. It is correct for ordinary modern Burmese prose; unusual stacked consonants, Pali, mixed Zawgyi and Unicode in one text, or text typed in odd orders can come out wrong. Read the result before you publish it."
+  - q: "Is my text sent anywhere?"
+    a: "No. The detector and the conversion rules are loaded with this page and run in your browser. There is no server, no account and no analytics, so the text never leaves your device."
+  - q: "Can I convert a whole document or database?"
+    a: "This page handles anything you can paste, including long articles. For files or databases, use the same open-source libraries in a script: Rabbit (rabbit-node on npm, or the PHP, Python and Java ports) for conversion and Google's myanmar-tools for detection, so that only the rows that are actually Zawgyi get converted."
+---
+
+<div class="wrap">
+
+  <header class="tool-hero">
+    <a href="{{ '/tools/' | relative_url }}" class="back-link">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M19 12H5M11 18l-6-6 6-6"/></svg>
+      All tools
+    </a>
+
+    <h1>Zawgyi ↔ Unicode Converter</h1>
+    <p>Convert Burmese text between the old <strong style="color:var(--text);">Zawgyi</strong> encoding and standard <strong style="color:var(--text);">Unicode</strong>. Paste anything &mdash; the encoding is detected for you and the text converts as you type.
+      <span class="mm mm-sub" lang="my">ဇော်ဂျီနှင့် ယူနီကုဒ်ကို အပြန်အလှန် ပြောင်းပေးသည်။ စာသားများကို သင့်ဘရောက်ဇာထဲတွင်သာ ပြောင်းပြီး မည်သည့်နေရာသို့မျှ မပို့ပါ။</span>
+    </p>
+
+    <span class="privacy-note">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+      Converted in your browser — your text never leaves this page
+    </span>
+  </header>
+
+  <section style="padding-top:1.5rem;">
+    <div class="tool-panel reveal">
+
+      <!-- Direction + detection -->
+      <div class="zg-bar">
+        <div class="qr-tabs" role="radiogroup" aria-label="Conversion direction">
+          <button type="button" class="qr-tab is-active" role="radio" aria-checked="true" data-dir="auto">Auto-detect<span class="mm" lang="my">အလိုအလျောက်</span></button>
+          <button type="button" class="qr-tab" role="radio" aria-checked="false" data-dir="z2u">Zawgyi → Unicode</button>
+          <button type="button" class="qr-tab" role="radio" aria-checked="false" data-dir="u2z">Unicode → Zawgyi</button>
+        </div>
+
+        <div class="zg-detect" id="zgDetect" aria-live="polite">
+          <span class="zg-meter" aria-hidden="true"><span id="zgMeter"></span></span>
+          <span id="zgDetectText">Paste Burmese text to detect its encoding</span>
+        </div>
+      </div>
+
+      <p class="zg-warn" id="zgWarn" role="alert" hidden></p>
+
+      <div class="zg-grid">
+        <div class="zg-pane">
+          <div class="zg-pane-head">
+            <label class="zg-label" for="zgInput">Your text<span class="mm" lang="my">စာသား ထည့်ပါ</span><span class="zg-enc" id="zgInEnc" hidden></span></label>
+            <span class="zg-count" id="zgInCount">0 characters</span>
+          </div>
+          <textarea id="zgInput" class="zg-text" lang="my" spellcheck="false" autocomplete="off"
+                    placeholder="Paste or type Zawgyi or Unicode Burmese text here…"></textarea>
+        </div>
+
+        <div class="zg-swap-col">
+          <button type="button" class="zg-swap" id="zgSwap" title="Swap: use the result as the new input" aria-label="Swap input and result">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4 3 8l4 4"/><path d="M3 8h13"/><path d="m17 20 4-4-4-4"/><path d="M21 16H8"/></svg>
+          </button>
+        </div>
+
+        <div class="zg-pane">
+          <div class="zg-pane-head">
+            <label class="zg-label" for="zgOutput">Result<span class="mm" lang="my">ပြောင်းပြီးစာ</span><span class="zg-enc" id="zgOutEnc" hidden></span></label>
+            <span class="zg-count" id="zgOutCount">0 characters</span>
+          </div>
+          <textarea id="zgOutput" class="zg-text" lang="my" spellcheck="false" readonly
+                    placeholder="The converted text appears here."></textarea>
+        </div>
+      </div>
+
+      <div class="tool-actions zg-actions">
+        <button type="button" class="btn btn-primary" id="zgCopy">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+          Copy result
+        </button>
+        <button type="button" class="btn btn-ghost" id="zgPaste">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/></svg>
+          Paste
+        </button>
+        <button type="button" class="btn btn-ghost" id="zgClear">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>
+          Clear
+        </button>
+        <span class="zg-samples">Try a sample:
+          <button type="button" class="copy-btn" data-sample="zawgyi">Zawgyi</button>
+          <button type="button" class="copy-btn" data-sample="unicode">Unicode</button>
+        </span>
+      </div>
+
+      <p class="fb-foot">
+        <strong>Zawgyi text looks scrambled on most devices &mdash; that is expected.</strong> It only displays properly with a
+        Zawgyi font, and this page does not download one. If Zawgyi-One is installed on your computer, the Zawgyi box uses it.
+        Conversion is rule-based (<a href="#how-it-works">how it works</a>), so check unusual text before publishing.
+      </p>
+
+    </div>
+  </section>
+
+  <!-- ===== How to ===== -->
+  <section style="padding-top:3rem;">
+    <div class="prose reveal">
+      <h2 id="how-to">How to convert Zawgyi to Unicode</h2>
+      <ol class="fb-steps">
+        <li><strong>Paste your Burmese text</strong> into the left box &mdash; a Facebook post, an old document, a chat message.</li>
+        <li><strong>Check the detection.</strong> The bar shows how likely the text is to be Zawgyi, and <em>Auto-detect</em> picks the direction for you. If the text is too short to tell, choose <em>Zawgyi → Unicode</em> or <em>Unicode → Zawgyi</em> yourself.</li>
+        <li><strong>Copy the result</strong> from the right box. The Unicode result displays correctly on any modern phone or computer.</li>
+        <li><strong>Need it the other way?</strong> Press the swap button to send the result back as input, for example to check a round trip.</li>
+      </ol>
+
+      <h2 id="what-is-zawgyi">What is Zawgyi?</h2>
+      <p>Zawgyi is a Burmese font, released in the mid-2000s, that became the de facto way to type Burmese for more than a decade. It
+      reused the Unicode Myanmar code block but assigned many of the code points to <em>visual shapes</em> instead of letters, and it
+      stores text in the order it is drawn rather than the order it is spoken. The vowel sign <span class="mm" lang="my">ေ</span>, for
+      example, is typed before the consonant in Zawgyi because it appears on the left, while Unicode stores it after the consonant it belongs to.</p>
+      <p>The result is two incompatible ways of writing the same language with the same code points. Zawgyi text shown in a Unicode
+      font, or Unicode text shown in a Zawgyi font, comes out garbled &mdash; and software cannot sort, search, spell-check or read
+      Zawgyi aloud correctly, because the bytes do not describe the letters.</p>
+
+      <table>
+        <thead><tr><th>Word</th><th>Stored as Unicode</th><th>Stored as Zawgyi</th></tr></thead>
+        <tbody>
+          <tr><td><span class="mm" lang="my">မြန်မာ</span> “Myanmar”</td><td><code>1019 <strong>103C</strong> 1014 <strong>103A</strong> 1019 102C</code></td><td><code><strong>103B</strong> 1019 1014 <strong>1039</strong> 1019 102C</code></td></tr>
+          <tr><td><span class="mm" lang="my">ကျေးဇူး</span> “thanks”</td><td><code>1000 103B <strong>1031</strong> 1038 1007 1030 1038</code></td><td><code><strong>1031</strong> 1000 103A 1038 1007 1030 1038</code></td></tr>
+          <tr><td><span class="mm" lang="my">မင်္ဂလာ</span> “auspicious”</td><td><code>1019 <strong>1004 103A 1039</strong> 1002 101C 102C</code></td><td><code>1019 1002 <strong>1064</strong> 101C 102C</code></td></tr>
+        </tbody>
+      </table>
+      <p>The numbers are the stored code points (U+1000 is <span class="mm" lang="my">က</span>). Look at <span class="mm" lang="my">ေ</span> (1031): Unicode
+      stores it after the consonant, Zawgyi before. Zawgyi also reuses 103B, 1039 and 103A for different letters than Unicode does, and has a
+      single shape character (1064) for the kinzi that Unicode spells with three.</p>
+
+      <h2 id="unicode-switch">Why Myanmar moved to Unicode</h2>
+      <p>Unicode is the international standard every operating system, search engine and app is built on. On <strong>1 October 2019</strong>
+      the Myanmar government made Unicode the official encoding, and phone makers, telecoms and app developers moved with it: new phones
+      sold in Myanmar ship with Unicode fonts and keyboards, and Facebook uses Google's detector to show old Zawgyi posts correctly. Years of Zawgyi text still exist in
+      old documents, websites and databases &mdash; which is what this converter is for.</p>
+      <p>If you still type in Zawgyi, the simplest fix is to switch keyboards: Gboard and the Myanmar keyboards built into
+      Windows, macOS, Android and iOS all type standard Unicode.</p>
+
+      <h2 id="how-it-works">How it works</h2>
+      <ul>
+        <li><strong>Detection</strong> uses Google's open-source <a href="https://github.com/google/myanmar-tools" rel="noopener" target="_blank">myanmar-tools</a>
+        Zawgyi detector, a Markov model trained on real Burmese text. It returns the probability that the text is Zawgyi rather than Unicode. Text
+        with no Burmese characters at all is reported as such.</li>
+        <li><strong>Conversion</strong> uses the open-source <a href="https://github.com/Rabbit-Converter/Rabbit-Node" rel="noopener" target="_blank">Rabbit</a>
+        converter rules, a long list of find-and-replace patterns that reorder vowels and medials and map Zawgyi's shape characters back to letters
+        (and the reverse for Unicode → Zawgyi). One deliberate change Rabbit makes: Zawgyi users often typed the digit
+        <span class="mm" lang="my">၀</span> (zero) for the letter <span class="mm" lang="my">ဝ</span> (wa), and Rabbit turns it into the letter when it sits inside a word.</li>
+        <li><strong>Limits.</strong> Rules can only guess where Zawgyi allowed several spellings. Ordinary modern prose converts cleanly; rare stacked
+        consonants, Pali and Sanskrit loanwords, and text that mixes Zawgyi and Unicode in the same paragraph are where mistakes appear. Converting the
+        same text twice in the same direction scrambles it, which is why auto-detect is the default.</li>
+      </ul>
+      <p>Both libraries are bundled with this site (MIT and Apache-2.0 licences), so the page keeps working offline once loaded.</p>
+    </div>
+  </section>
+
+  <!-- ===== FAQ ===== -->
+  <section style="padding-top:2.5rem;">
+    <div class="prose reveal">
+      <h2 id="faq">Frequently asked questions</h2>
+      <div class="faq-list">
+        {%- for item in page.faq %}
+        <details class="faq-item"{% if forloop.first %} open{% endif %}>
+          <summary>{{ item.q }}</summary>
+          <p>{{ item.a }}</p>
+        </details>
+        {%- endfor %}
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== Related ===== -->
+  <section style="padding-top:2.5rem;">
+    <div class="prose reveal">
+      <h2>More tools</h2>
+      <!-- more-tools -->
+      <p><a href="{{ '/tools/' | relative_url }}">See all tools</a> &mdash; network checkers, generators and downloaders, all free and running in your browser.</p>
+    </div>
+  </section>
+
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite">
+  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
+  <span id="toastText">Copied</span>
+</div>
+
+<script src="{{ '/assets/js/vendor/zawgyi-detector.js' | relative_url }}" defer></script>
+<script src="{{ '/assets/js/vendor/rabbit.js' | relative_url }}" defer></script>
+<script src="{{ '/assets/js/zawgyi.js' | relative_url }}" defer></script>

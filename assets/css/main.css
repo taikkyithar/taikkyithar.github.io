@@ -989,6 +989,72 @@ a.tag:hover { color: var(--brand); border-color: var(--brand); transform: transl
 }
 .tool-card .read svg { transition: transform .28s var(--ease-out); }
 .tool-card:hover .read svg { transform: translateX(5px); }
+.tool-card[hidden],
+.tool-group[hidden],
+.tool-none[hidden] { display: none; }
+
+/* /tools/ index: filter box, category jump links and group headings */
+.tool-filter {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .8rem 1.2rem;
+  margin: -1rem 0 2.4rem;
+}
+.tool-filter > svg {
+  position: absolute;
+  left: .95rem;
+  top: 1.35rem;
+  transform: translateY(-50%);
+  color: var(--muted);
+  pointer-events: none;
+}
+.tool-filter input {
+  flex: 1 1 18rem;
+  max-width: 26rem;
+  font: inherit;
+  font-size: .95rem;
+  color: var(--text);
+  background: var(--bg-soft);
+  border: 1px solid var(--card-border);
+  border-radius: 12px;
+  padding: .68rem 1rem .68rem 2.6rem;
+  transition: border-color .2s;
+}
+.tool-filter input:focus { outline: none; border-color: var(--brand); }
+.tool-filter input::placeholder { color: var(--muted); }
+.tool-jump { display: flex; flex-wrap: wrap; gap: .45rem; }
+.tool-jump a {
+  font-size: .8rem;
+  font-weight: 600;
+  color: var(--muted);
+  border: 1px solid var(--card-border);
+  border-radius: 999px;
+  padding: .32rem .8rem;
+  transition: color .2s, border-color .2s;
+}
+.tool-jump a:hover { color: var(--brand); border-color: var(--brand); }
+
+.tool-group { scroll-margin-top: 6rem; }
+.tool-group + .tool-group { margin-top: 3.2rem; }
+.tool-group-head { margin-bottom: 1.3rem; }
+.tool-group-head h2 { margin: 0 0 .3rem; font-size: 1.35rem; }
+.tool-group-head p { margin: 0; color: var(--muted); font-size: .92rem; }
+.tool-none { color: var(--muted); margin-top: 1rem; }
+
+/* Shared "More tools" footer on tool pages */
+.more-tools p { margin: 0 0 .7rem; line-height: 1.9; }
+.more-tools-group {
+  display: inline-block;
+  min-width: 7.5rem;
+  margin-right: .4rem;
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-size: .72rem;
+  text-transform: uppercase;
+  letter-spacing: .07em;
+  color: var(--muted);
+}
 
 /* Tool page shell */
 .tool-hero { padding: clamp(2.5rem, 7vw, 4rem) 0 1.6rem; max-width: 46rem; }

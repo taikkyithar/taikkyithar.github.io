@@ -1,0 +1,591 @@
+---
+layout: default
+title: "MikroTik Config Generator — RouterOS v7 & v6 Script Builder"
+description: Free MikroTik RouterOS script generator. Fill in a form to get a commented terminal script for a home or office router, PPPoE, port forwarding, hotspot, bandwidth limits, dual-WAN failover and hardening.
+permalink: /tools/mikrotik-config-generator/
+tool_name: MikroTik Config Generator
+tool_category: DeveloperApplication
+tool_keywords: "mikrotik config generator, mikrotik script generator, routeros configuration, mikrotik pppoe client, mikrotik port forwarding, mikrotik hotspot setup, mikrotik simple queue, mikrotik failover, mikrotik firewall"
+image: /assets/og-tools.png
+last_modified_at: 2026-12-26
+extra_css: [/assets/css/tools-local.css]
+faq:
+  - q: "How do I run the generated script?"
+    a: "Either paste it into a terminal (Winbox → New Terminal, WebFig → Terminal, or SSH), or press Download .rsc, drag the file into Winbox's Files window and run /import file-name=mikrotik-home.rsc. Import is the safer choice for the full home setup: the router keeps running the file even if your connection drops for a moment while ports move into the bridge."
+  - q: "Which RouterOS versions does it support?"
+    a: "The scripts are written for RouterOS v7 and use the classic space-separated command syntax that v6 also understands. Switch to v6 and only the commands that really differ change: the NTP client and Wi-Fi. Everything else in these scripts is identical on v6.43 and newer and on v7."
+  - q: "Should I reset the router first?"
+    a: "For the home or office setup, yes: it assumes a router reset with no default configuration (System → Reset Configuration → No Default Configuration, or /system reset-configuration no-defaults=yes). On a router that still has MikroTik's default config you would get duplicate bridges, DHCP servers and firewall rules. The other scenarios add to an existing configuration and say what they expect at the top of the script."
+  - q: "How do I avoid locking myself out?"
+    a: "Connect through a LAN port, not the WAN port, and press Ctrl+X in the terminal before pasting to turn on Safe Mode: if your session drops, RouterOS undoes everything changed since. Better still, test on a spare router first. If you do lock yourself out, Winbox can usually still reach the router by MAC address from a LAN port, and a reset button press restores access."
+  - q: "Why doesn't my bandwidth limit work?"
+    a: "FastTrack. The default firewall fast-tracks established connections, and fast-tracked packets skip simple queues, so limits seem to be ignored. The bandwidth scenario disables the FastTrack rule for that reason; leave that option on unless you know you need FastTrack."
+  - q: "What do the PPPoE settings for Myanmar ISPs look like?"
+    a: "Most fibre ISPs in Myanmar hand you a PPPoE username and password, sometimes on a VLAN. Put the fibre box (ONU) in bridge mode, plug it into ether1, and enter the username, password and the VLAN ID if your ISP gave you one. If the connection does not come up, ask your ISP whether they need a VLAN or lock the line to the old router's MAC address."
+  - q: "Is anything I type sent to a server?"
+    a: "No. The script is built in your browser and the page has no server, account or analytics. Treat the downloaded .rsc like a password file all the same: it contains your PPPoE and Wi-Fi passwords in plain text."
+---
+
+<div class="wrap">
+
+  <header class="tool-hero">
+    <a href="{{ '/tools/' | relative_url }}" class="back-link">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M19 12H5M11 18l-6-6 6-6"/></svg>
+      All tools
+    </a>
+
+    <h1>MikroTik Config Generator</h1>
+    <p>Fill in a form and get a <strong style="color:var(--text);">commented RouterOS script</strong> to paste into the terminal &mdash; a home or office router with a safe firewall, PPPoE, port forwarding, hotspot, bandwidth limits, dual-WAN failover or hardening. Written for <strong style="color:var(--text);">RouterOS v7</strong>, with a v6 switch.</p>
+
+    <span class="privacy-note">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+      Built in your browser — your passwords never leave this page
+    </span>
+  </header>
+
+  <section style="padding-top:1.5rem;">
+    <div class="tool-panel reveal">
+
+      <div class="mt-topline">
+        <div class="qr-tabs" role="tablist" aria-label="Scenario">
+          <button type="button" class="qr-tab is-active" role="tab" aria-selected="true" data-sc="basic">Home / office</button>
+          <button type="button" class="qr-tab" role="tab" aria-selected="false" data-sc="pppoe">PPPoE client</button>
+          <button type="button" class="qr-tab" role="tab" aria-selected="false" data-sc="portfwd">Port forwarding</button>
+          <button type="button" class="qr-tab" role="tab" aria-selected="false" data-sc="hotspot">Hotspot</button>
+          <button type="button" class="qr-tab" role="tab" aria-selected="false" data-sc="queue">Bandwidth limits</button>
+          <button type="button" class="qr-tab" role="tab" aria-selected="false" data-sc="failover">Dual-WAN failover</button>
+          <button type="button" class="qr-tab" role="tab" aria-selected="false" data-sc="harden">Hardening</button>
+        </div>
+        <div class="mt-topline-ver">
+          <span id="mtVerLabel">RouterOS</span>
+          <div class="mt-ver" role="group" aria-labelledby="mtVerLabel">
+            <button type="button" data-ver="7" aria-pressed="true">v7</button>
+            <button type="button" data-ver="6" aria-pressed="false">v6</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="mt-caution" role="note">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4M12 17h.01"/></svg>
+        <div>
+          <p><strong>Read the script before you run it.</strong> Test on a lab router if you can, connect through a LAN port, and press <kbd>Ctrl</kbd>+<kbd>X</kbd> in the terminal first to turn on Safe Mode, so a lost connection rolls the changes back instead of locking you out.</p>
+          <p id="mtAssume">The home / office script assumes a router reset with <strong>no default configuration</strong>.</p>
+        </div>
+      </div>
+
+      <div class="mt-body">
+
+        <!-- ================= Form ================= -->
+        <form class="mt-form" id="mtForm" autocomplete="off" novalidate>
+
+          <!-- ===== Home / office ===== -->
+          <fieldset class="mt-section" data-sc="basic">
+            <legend>Internet (WAN)</legend>
+            <div class="qr-row">
+              <label class="qr-field">
+                <span>WAN port</span>
+                <input type="text" id="bWanIf" value="ether1" spellcheck="false">
+              </label>
+              <label class="qr-field">
+                <span>Connection type</span>
+                <select id="bWanType">
+                  <option value="dhcp">DHCP (automatic IP)</option>
+                  <option value="pppoe">PPPoE (username &amp; password)</option>
+                  <option value="static">Static IP</option>
+                </select>
+              </label>
+            </div>
+            <div class="qr-row" data-show="bWanType=static">
+              <label class="qr-field">
+                <span>WAN address / prefix</span>
+                <input type="text" id="bWanAddr" placeholder="e.g. 203.0.113.10/29" spellcheck="false">
+              </label>
+              <label class="qr-field">
+                <span>Gateway</span>
+                <input type="text" id="bWanGw" placeholder="e.g. 203.0.113.9" spellcheck="false">
+              </label>
+            </div>
+            <div class="qr-row" data-show="bWanType=pppoe">
+              <label class="qr-field">
+                <span>PPPoE username</span>
+                <input type="text" id="bPppUser" spellcheck="false" placeholder="from your ISP">
+              </label>
+              <label class="qr-field">
+                <span>PPPoE password</span>
+                <input type="text" id="bPppPass" spellcheck="false" placeholder="from your ISP">
+              </label>
+            </div>
+            <div class="qr-row" data-show="bWanType=pppoe">
+              <label class="qr-field">
+                <span>VLAN ID <span class="opt">(only if your ISP gave one)</span></span>
+                <input type="text" id="bPppVlan" inputmode="numeric" placeholder="none" spellcheck="false">
+              </label>
+            </div>
+            <label class="qr-field">
+              <span>DNS servers <span class="opt" id="bDnsOpt">(optional — the ISP's are used too)</span></span>
+              <input type="text" id="bDns" value="1.1.1.1,8.8.8.8" spellcheck="false">
+            </label>
+          </fieldset>
+
+          <fieldset class="mt-section" data-sc="basic">
+            <legend>Local network (LAN)</legend>
+            <div class="qr-row">
+              <label class="qr-field">
+                <span>LAN ports</span>
+                <input type="text" id="bLanPorts" value="ether2,ether3,ether4,ether5" spellcheck="false">
+              </label>
+              <label class="qr-field">
+                <span>Bridge name</span>
+                <input type="text" id="bBridge" value="bridge-lan" spellcheck="false">
+              </label>
+            </div>
+            <div class="qr-row">
+              <label class="qr-field">
+                <span>Router LAN address</span>
+                <input type="text" id="bLanAddr" value="192.168.88.1/24" spellcheck="false">
+              </label>
+              <label class="qr-field">
+                <span>DHCP lease time</span>
+                <input type="text" id="bLease" value="1d" spellcheck="false">
+              </label>
+            </div>
+            <label class="qr-field">
+              <span>DHCP address range</span>
+              <input type="text" id="bPool" value="192.168.88.10-192.168.88.254" spellcheck="false">
+            </label>
+          </fieldset>
+
+          <fieldset class="mt-section" data-sc="basic">
+            <legend>Wi-Fi</legend>
+            <label class="qr-field">
+              <span>Wi-Fi</span>
+              <select id="bWifi">
+                <option value="none">Don't configure Wi-Fi</option>
+                <option value="wireless">wlan1 — "wireless" package (v6, and most older devices on v7)</option>
+                <option value="wifi">wifi1 — "wifi" package (v7.13+, ax devices and wifi-qcom-ac)</option>
+              </select>
+            </label>
+            <p class="mt-help" data-show="bWifi=wireless,wifi">Not sure which? In Winbox, the menu is <em>Wireless</em> for the old package and <em>WiFi</em> for the new one.</p>
+            <div class="qr-row" data-show="bWifi=wireless,wifi">
+              <label class="qr-field">
+                <span>Network name (SSID)</span>
+                <input type="text" id="bSsid" spellcheck="false" placeholder="e.g. MyHome">
+              </label>
+              <label class="qr-field">
+                <span>Password (8–63 chars)</span>
+                <input type="text" id="bWifiPass" spellcheck="false">
+              </label>
+            </div>
+            <div class="qr-row" data-show="bWifi=wireless">
+              <label class="qr-field">
+                <span>Band</span>
+                <select id="bBand">
+                  <option value="2ghz-b/g/n">2.4 GHz (2ghz-b/g/n)</option>
+                  <option value="5ghz-a/n/ac">5 GHz (5ghz-a/n/ac)</option>
+                </select>
+              </label>
+              <label class="qr-field">
+                <span>Interface</span>
+                <input type="text" id="bWlanIf" value="wlan1" spellcheck="false">
+              </label>
+            </div>
+            <div class="qr-row" data-show="bWifi=wifi">
+              <label class="qr-field">
+                <span>Interface</span>
+                <input type="text" id="bWifiIf" value="wifi1" spellcheck="false">
+              </label>
+            </div>
+          </fieldset>
+
+          <fieldset class="mt-section" data-sc="basic">
+            <legend>Options</legend>
+            <div class="switches">
+              <label class="switch"><input type="checkbox" id="bFirewall" checked><span class="track"></span>Default firewall</label>
+              <label class="switch"><input type="checkbox" id="bFasttrack" checked><span class="track"></span>FastTrack</label>
+              <label class="switch"><input type="checkbox" id="bDnsRemote" checked><span class="track"></span>Router as DNS for LAN</label>
+            </div>
+            <p class="mt-help">FastTrack speeds up routing but makes simple queues ignore fast-tracked traffic &mdash; turn it off if you plan to limit bandwidth.</p>
+          </fieldset>
+
+          <!-- ===== PPPoE ===== -->
+          <fieldset class="mt-section" data-sc="pppoe" hidden>
+            <legend>PPPoE client</legend>
+            <p class="mt-help">Adds a PPPoE connection to an existing configuration, for example a router that still has MikroTik's default config.</p>
+            <div class="qr-row">
+              <label class="qr-field">
+                <span>Port to the ISP / ONU</span>
+                <input type="text" id="pIf" value="ether1" spellcheck="false">
+              </label>
+              <label class="qr-field">
+                <span>Connection name</span>
+                <input type="text" id="pName" value="pppoe-out1" spellcheck="false">
+              </label>
+            </div>
+            <div class="qr-row">
+              <label class="qr-field">
+                <span>Username</span>
+                <input type="text" id="pUser" spellcheck="false" placeholder="from your ISP">
+              </label>
+              <label class="qr-field">
+                <span>Password</span>
+                <input type="text" id="pPass" spellcheck="false" placeholder="from your ISP">
+              </label>
+            </div>
+            <div class="qr-row">
+              <label class="qr-field">
+                <span>VLAN ID <span class="opt">(optional)</span></span>
+                <input type="text" id="pVlan" inputmode="numeric" placeholder="none" spellcheck="false">
+              </label>
+              <label class="qr-field">
+                <span>Service name <span class="opt">(optional)</span></span>
+                <input type="text" id="pService" placeholder="usually blank" spellcheck="false">
+              </label>
+            </div>
+            <div class="switches">
+              <label class="switch"><input type="checkbox" id="pRoute" checked><span class="track"></span>Add default route</label>
+              <label class="switch"><input type="checkbox" id="pPeerDns" checked><span class="track"></span>Use ISP DNS</label>
+              <label class="switch"><input type="checkbox" id="pWanList" checked><span class="track"></span>Add to WAN list</label>
+              <label class="switch"><input type="checkbox" id="pNat"><span class="track"></span>Own masquerade rule</label>
+            </div>
+            <p class="mt-help">“Add to WAN list” makes MikroTik's default firewall and masquerade cover the PPPoE link; it needs the <code>WAN</code> interface list (default config or the home setup). Use “Own masquerade rule” only on routers without that list.</p>
+          </fieldset>
+
+          <!-- ===== Port forwarding ===== -->
+          <fieldset class="mt-section" data-sc="portfwd" hidden>
+            <legend>Port forwarding rules</legend>
+            <div class="mt-rules" id="fRules"></div>
+            <button type="button" class="btn btn-ghost mt-add" id="fAdd">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+              Add rule
+            </button>
+          </fieldset>
+          <fieldset class="mt-section" data-sc="portfwd" hidden>
+            <legend>Options</legend>
+            <label class="qr-field">
+              <span>Public IP <span class="opt">(only if static — otherwise leave blank)</span></span>
+              <input type="text" id="fPublic" placeholder="dynamic — match the WAN list" spellcheck="false">
+            </label>
+            <div class="switches">
+              <label class="switch"><input type="checkbox" id="fHairpin"><span class="track"></span>Hairpin NAT (reach the server by public IP from inside)</label>
+            </div>
+            <div class="qr-row" data-show="fHairpin=on">
+              <label class="qr-field">
+                <span>LAN subnet</span>
+                <input type="text" id="fLanNet" value="192.168.88.0/24" spellcheck="false">
+              </label>
+              <label class="qr-field">
+                <span>Router LAN address</span>
+                <input type="text" id="fRouterIp" value="192.168.88.1" spellcheck="false">
+              </label>
+            </div>
+          </fieldset>
+
+          <!-- ===== Hotspot ===== -->
+          <fieldset class="mt-section" data-sc="hotspot" hidden>
+            <legend>Hotspot network</legend>
+            <p class="mt-help">Use a port (or its own bridge) that is <strong>not</strong> part of your LAN bridge &mdash; for example a spare port wired to a Wi-Fi access point.</p>
+            <div class="qr-row">
+              <label class="qr-field">
+                <span>Hotspot interface</span>
+                <input type="text" id="hIf" value="ether5" spellcheck="false">
+              </label>
+              <label class="qr-field">
+                <span>Gateway address</span>
+                <input type="text" id="hAddr" value="10.5.50.1/24" spellcheck="false">
+              </label>
+            </div>
+            <div class="qr-row">
+              <label class="qr-field">
+                <span>Client address range</span>
+                <input type="text" id="hPool" value="10.5.50.10-10.5.50.254" spellcheck="false">
+              </label>
+              <label class="qr-field">
+                <span>Login page name <span class="opt">(optional)</span></span>
+                <input type="text" id="hDnsName" value="login.wifi" spellcheck="false">
+              </label>
+            </div>
+          </fieldset>
+          <fieldset class="mt-section" data-sc="hotspot" hidden>
+            <legend>Plan and users</legend>
+            <div class="qr-row">
+              <label class="qr-field">
+                <span>Plan name</span>
+                <input type="text" id="hPlan" value="plan-10M" spellcheck="false">
+              </label>
+              <label class="qr-field">
+                <span>Devices per user</span>
+                <input type="text" id="hShared" value="1" inputmode="numeric" spellcheck="false">
+              </label>
+            </div>
+            <div class="qr-row">
+              <label class="qr-field">
+                <span>Upload limit</span>
+                <input type="text" id="hUp" value="5M" spellcheck="false">
+              </label>
+              <label class="qr-field">
+                <span>Download limit</span>
+                <input type="text" id="hDown" value="10M" spellcheck="false">
+              </label>
+            </div>
+            <label class="qr-field">
+              <span>Users — one per line: username password</span>
+              <textarea id="hUsers" rows="4" spellcheck="false">guest1 change-me-1
+guest2 change-me-2</textarea>
+            </label>
+            <div class="switches">
+              <label class="switch"><input type="checkbox" id="hLanList" checked><span class="track"></span>Add to LAN list</label>
+              <label class="switch"><input type="checkbox" id="hNat" checked><span class="track"></span>Masquerade hotspot subnet</label>
+            </div>
+            <p class="mt-help">“Add to LAN list” lets hotspot clients reach the router's DNS and login page through the default firewall, which drops input from anything not in <code>LAN</code>.</p>
+          </fieldset>
+
+          <!-- ===== Bandwidth ===== -->
+          <fieldset class="mt-section" data-sc="queue" hidden>
+            <legend>Limit by IP or subnet</legend>
+            <p class="mt-help">Rates are in bits per second: <code>512k</code>, <code>10M</code>, <code>1G</code>. Leave the list empty to use only equal sharing below.</p>
+            <div class="mt-rules" id="qRules"></div>
+            <button type="button" class="btn btn-ghost mt-add" id="qAdd">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+              Add limit
+            </button>
+          </fieldset>
+          <fieldset class="mt-section" data-sc="queue" hidden>
+            <legend>Equal sharing (PCQ)</legend>
+            <div class="switches">
+              <label class="switch"><input type="checkbox" id="qPcq" checked><span class="track"></span>Share the line equally between devices</label>
+            </div>
+            <div data-show="qPcq=on" class="qr-fields">
+              <div class="qr-row">
+                <label class="qr-field">
+                  <span>LAN subnet</span>
+                  <input type="text" id="qNet" value="192.168.88.0/24" spellcheck="false">
+                </label>
+              </div>
+              <div class="qr-row">
+                <label class="qr-field">
+                  <span>Line upload</span>
+                  <input type="text" id="qTotUp" value="20M" spellcheck="false">
+                </label>
+                <label class="qr-field">
+                  <span>Line download</span>
+                  <input type="text" id="qTotDown" value="50M" spellcheck="false">
+                </label>
+              </div>
+              <div class="qr-row">
+                <label class="qr-field">
+                  <span>Cap per device up <span class="opt">(optional)</span></span>
+                  <input type="text" id="qCapUp" placeholder="no cap" spellcheck="false">
+                </label>
+                <label class="qr-field">
+                  <span>Cap per device down <span class="opt">(optional)</span></span>
+                  <input type="text" id="qCapDown" placeholder="no cap" spellcheck="false">
+                </label>
+              </div>
+              <p class="mt-help">Set the line rates a little below what your ISP really delivers, so the queue &mdash; not the ISP &mdash; decides who waits.</p>
+            </div>
+            <div class="switches">
+              <label class="switch"><input type="checkbox" id="qNoFt" checked><span class="track"></span>Disable FastTrack (needed for queues)</label>
+            </div>
+          </fieldset>
+
+          <!-- ===== Failover ===== -->
+          <fieldset class="mt-section" data-sc="failover" hidden>
+            <legend>Two internet connections</legend>
+            <div class="qr-row">
+              <label class="qr-field">
+                <span>Main WAN interface</span>
+                <input type="text" id="oIf1" value="ether1" spellcheck="false">
+              </label>
+              <label class="qr-field">
+                <span>Main gateway</span>
+                <input type="text" id="oGw1" placeholder="e.g. 192.168.1.1" spellcheck="false">
+              </label>
+            </div>
+            <div class="qr-row">
+              <label class="qr-field">
+                <span>Backup WAN interface</span>
+                <input type="text" id="oIf2" value="ether2" spellcheck="false">
+              </label>
+              <label class="qr-field">
+                <span>Backup gateway</span>
+                <input type="text" id="oGw2" placeholder="e.g. 192.168.2.1" spellcheck="false">
+              </label>
+            </div>
+            <p class="mt-help">A gateway is the ISP router's IP address. For a PPPoE link you can enter its interface name (e.g. <code>pppoe-out1</code>) when “Check the internet” is on.</p>
+            <div class="switches">
+              <label class="switch"><input type="checkbox" id="oRecursive" checked><span class="track"></span>Check the internet, not just the gateway</label>
+              <label class="switch"><input type="checkbox" id="oNat" checked><span class="track"></span>Masquerade on both WANs</label>
+            </div>
+            <div class="qr-row" data-show="oRecursive=on">
+              <label class="qr-field">
+                <span>Check host via main</span>
+                <input type="text" id="oHost1" value="8.8.8.8" spellcheck="false">
+              </label>
+              <label class="qr-field">
+                <span>Check host via backup</span>
+                <input type="text" id="oHost2" value="1.1.1.1" spellcheck="false">
+              </label>
+            </div>
+          </fieldset>
+
+          <!-- ===== Hardening ===== -->
+          <fieldset class="mt-section" data-sc="harden" hidden>
+            <legend>Name and clock</legend>
+            <div class="qr-row">
+              <label class="qr-field">
+                <span>Router name <span class="opt">(optional)</span></span>
+                <input type="text" id="sIdentity" placeholder="e.g. office-router" spellcheck="false">
+              </label>
+              <label class="qr-field">
+                <span>Time zone</span>
+                <input type="text" id="sTz" value="Asia/Yangon" spellcheck="false">
+              </label>
+            </div>
+            <label class="qr-field">
+              <span>NTP servers <span class="opt" id="sNtpOpt"></span></span>
+              <input type="text" id="sNtp" value="0.pool.ntp.org,1.pool.ntp.org" spellcheck="false">
+            </label>
+          </fieldset>
+          <fieldset class="mt-section" data-sc="harden" hidden>
+            <legend>Access</legend>
+            <label class="qr-field">
+              <span>Management subnet (your LAN)</span>
+              <input type="text" id="sMgmt" value="192.168.88.0/24" spellcheck="false">
+            </label>
+            <div class="switches">
+              <label class="switch"><input type="checkbox" id="sServices" checked><span class="track"></span>Disable telnet, FTP, WebFig (www), API</label>
+              <label class="switch"><input type="checkbox" id="sRestrict" checked><span class="track"></span>Winbox &amp; SSH from LAN only</label>
+              <label class="switch"><input type="checkbox" id="sMac" checked><span class="track"></span>MAC access &amp; discovery on LAN only</label>
+              <label class="switch"><input type="checkbox" id="sMisc" checked><span class="track"></span>Bandwidth test server, proxy, SOCKS, UPnP off</label>
+              <label class="switch"><input type="checkbox" id="sSsh" checked><span class="track"></span>SSH strong crypto</label>
+            </div>
+            <p class="mt-help">The LAN-only options use the <code>LAN</code> interface list. If you manage the router by MAC from a port outside that list, you will lose that access.</p>
+            <div class="qr-row">
+              <label class="qr-field">
+                <span>New admin username <span class="opt">(optional)</span></span>
+                <input type="text" id="sAdmin" placeholder="e.g. netadmin" spellcheck="false">
+              </label>
+              <label class="qr-field">
+                <span>Backup file name</span>
+                <input type="text" id="sBackup" value="after-hardening" spellcheck="false">
+              </label>
+            </div>
+          </fieldset>
+
+        </form>
+
+        <!-- ================= Output ================= -->
+        <div class="mt-out">
+          <div class="mt-out-head">
+            <h2 class="mt-h" id="mtOutTitle">Script</h2>
+            <div class="mt-out-btns">
+              <button type="button" class="copy-btn" id="mtCopy">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>
+                <span>Copy</span>
+              </button>
+              <button type="button" class="copy-btn" id="mtDownload">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>
+                <span>Download .rsc</span>
+              </button>
+            </div>
+          </div>
+          <pre class="mt-code" aria-labelledby="mtOutTitle"><code id="mtCode"></code></pre>
+          <p class="mt-out-note" id="mtNote" aria-live="polite"></p>
+          <span class="mt-stats" id="mtStats"></span>
+        </div>
+
+      </div>
+
+      <p class="fb-foot">
+        Commands follow MikroTik's own default configuration and documentation. They use the classic space-separated syntax,
+        so they paste into both v6 and v7 terminals. <strong>You are responsible for what you run on your router</strong> &mdash;
+        read each block, and keep a backup (<code>/system backup save</code>) before big changes.
+      </p>
+
+    </div>
+  </section>
+
+  <!-- ===== How to ===== -->
+  <section style="padding-top:3rem;">
+    <div class="prose reveal">
+      <h2 id="how-to">How to configure a MikroTik router with a script</h2>
+      <ol class="fb-steps">
+        <li><strong>Reset the router</strong> if you are setting it up from scratch: in Winbox, <em>System → Reset Configuration</em>, tick <em>No Default Configuration</em>. Or run <code>/system reset-configuration no-defaults=yes</code>.</li>
+        <li><strong>Connect to a LAN port</strong> (ether2 by default) and open Winbox. With no configuration there is no IP yet, so connect from the <em>Neighbors</em> tab by MAC address. Log in as <code>admin</code>.</li>
+        <li><strong>Choose a scenario above</strong>, fill in the form and read the script on the right. Every block has a comment explaining it.</li>
+        <li><strong>Run it.</strong> Either open <em>New Terminal</em>, press <kbd>Ctrl</kbd>+<kbd>X</kbd> for Safe Mode and paste, or download the <code>.rsc</code>, drag it into <em>Files</em> and run <code>/import file-name=mikrotik-home.rsc</code>. Import is the safer choice for the full setup because it keeps going if Winbox reconnects.</li>
+        <li><strong>Check and save.</strong> Confirm you have internet (<code>/ping 1.1.1.1</code>), then turn Safe Mode off with <kbd>Ctrl</kbd>+<kbd>X</kbd> so the changes stay, and set an admin password with <code>/password</code>.</li>
+      </ol>
+
+      <h2 id="v6-v7">RouterOS v6 vs v7 in these scripts</h2>
+      <p>Most configuration commands did not change between v6 and v7. The big rewrites in v7 were dynamic routing (OSPF, BGP), the new
+      <code>wifi</code> package and a new slash-separated path style (<code>/ip/address/add</code>) that is optional &mdash; the classic style used here
+      still works on v7. For the scenarios on this page, only two things differ:</p>
+      <table>
+        <thead><tr><th>Setting</th><th>RouterOS v7</th><th>RouterOS v6</th></tr></thead>
+        <tbody>
+          <tr><td>NTP client</td><td><code>/system ntp client set enabled=yes servers=0.pool.ntp.org</code> &mdash; names work</td><td><code>primary-ntp=</code> / <code>secondary-ntp=</code>, IP addresses only</td></tr>
+          <tr><td>Wi-Fi</td><td><code>/interface wifi</code> on ax devices and with wifi-qcom-ac (7.13+); older devices keep <code>/interface wireless</code></td><td><code>/interface wireless</code> with a security profile</td></tr>
+        </tbody>
+      </table>
+      <p>The v6 scripts need v6.43 or newer &mdash; interface lists, the MAC-server and discovery settings and the firewall matchers used here are all older than that. If you are still on v6, upgrade to the latest long-term v6 first, or move to v7.</p>
+
+      <h2 id="firewall">What the default firewall does</h2>
+      <p>The home / office script uses the same rules as MikroTik's own default configuration, with the IPsec and CAPsMAN rules left out:</p>
+      <ul>
+        <li><strong>Input</strong> (traffic to the router itself): accept replies to connections the router opened, accept ping, drop broken packets, and drop everything else that does not come from the <code>LAN</code> list. That last rule is what keeps Winbox, the DNS server and the web interface off the internet.</li>
+        <li><strong>Forward</strong> (traffic through the router): FastTrack established connections for speed, accept replies, drop broken packets, and drop new connections from the internet unless a port-forwarding rule sent them.</li>
+        <li><strong>NAT</strong>: masquerade everything leaving through the <code>WAN</code> list, so the whole LAN shares the public address.</li>
+      </ul>
+      <p>The script does not configure IPv6. RouterOS v7 has IPv6 enabled, so if your ISP gives you IPv6, add MikroTik's default IPv6 firewall before you turn on an IPv6 DHCP client.</p>
+
+      <h2 id="pppoe-myanmar">PPPoE with Myanmar ISPs</h2>
+      <p>Fibre connections in Myanmar usually arrive through an ONU or ONT from the ISP. For the MikroTik to dial PPPoE itself, ask the ISP to put that box in
+      <strong>bridge mode</strong> (some will do it remotely), plug it into the MikroTik's WAN port, and use the PPPoE username and password from your contract.
+      A few ISPs carry PPPoE on a VLAN &mdash; if you were given a VLAN ID, enter it. If the ONU stays in router mode, choose <em>DHCP</em> instead: the MikroTik
+      then sits behind the ISP box, which works but means double NAT for port forwarding.</p>
+      <p>The default PPP profile already clamps the TCP MSS (<code>change-tcp-mss=yes</code>), which prevents the classic “some websites never load” problem on
+      PPPoE links, so the script does not need a mangle rule for it.</p>
+
+      <h2 id="safety">Before you paste anything</h2>
+      <ul>
+        <li><strong>Safe Mode</strong> (<kbd>Ctrl</kbd>+<kbd>X</kbd> in the terminal, or the Safe Mode button in Winbox) undoes every change made in that session if the connection drops. Turn it off again to keep the changes.</li>
+        <li><strong>Back up first</strong>: <code>/system backup save name=before</code> and <code>/export file=before</code>.</li>
+        <li><strong>A failing line stops an import.</strong> If <code>/import</code> stops part-way, read the error, fix the line in the file and run it again &mdash; but remove lines that already ran, or you get duplicates. On v7, <code>/import file-name=… verbose=yes</code> shows each line as it runs.</li>
+        <li><strong>The .rsc file contains passwords</strong> in plain text. Delete it from the router's Files after importing.</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- ===== FAQ ===== -->
+  <section style="padding-top:2.5rem;">
+    <div class="prose reveal">
+      <h2 id="faq">Frequently asked questions</h2>
+      <div class="faq-list">
+        {%- for item in page.faq %}
+        <details class="faq-item"{% if forloop.first %} open{% endif %}>
+          <summary>{{ item.q }}</summary>
+          <p>{{ item.a }}</p>
+        </details>
+        {%- endfor %}
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== Related ===== -->
+  <section style="padding-top:2.5rem;">
+    <div class="prose reveal">
+      <h2>More tools</h2>
+      <!-- more-tools -->
+      <p><a href="{{ '/tools/' | relative_url }}">See all tools</a> &mdash; network checkers, generators and downloaders, all free and running in your browser.</p>
+    </div>
+  </section>
+
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite">
+  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
+  <span id="toastText">Copied</span>
+</div>
+
+<script src="{{ '/assets/js/mikrotik.js' | relative_url }}" defer></script>

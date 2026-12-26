@@ -1,41 +1,16 @@
 ---
 layout: default
-title: "Free Online Tools — Facebook & YouTube Downloaders, DNS, IP, QR & Passwords"
-description: A small set of free browser-based tools — Facebook video downloader, YouTube thumbnail and yt-dlp helper, DNS propagation checker, IP lookup, QR code generator, UUID generator and password generator. No sign-up, no tracking.
+title: "Free Online Tools — Downloaders, Network, Security, Developer & File Tools"
+description: Free browser-based tools — Facebook and YouTube downloaders, DNS, IP, WHOIS, subnet and MAC lookups, speed test, password and breach checks, JWT, hash, Base64, image, PDF, QR and Zawgyi–Unicode tools. No sign-up, no tracking.
 permalink: /tools/
 image: /assets/og-tools.png
-last_modified_at: 2026-12-23
-# Mirrors the cards below. Drives the ItemList structured data in
-# _includes/schema.html, which is what lets search engines list the
-# individual tools under this page instead of one bare result.
-tools_list:
-  - name: Facebook Video Downloader
-    url: /tools/facebook-video-downloader/
-    category: MultimediaApplication
-    description: Paste a Facebook video, Reel or fb.watch link and save it as an MP4 in HD or normal quality.
-  - name: YouTube Downloader
-    url: /tools/youtube-downloader/
-    category: MultimediaApplication
-    description: Save any YouTube video's thumbnail in every size and build a ready-to-run yt-dlp command for MP4 up to 4K, MP3 or subtitles.
-  - name: DNS Checker
-    url: /tools/dns-checker/
-    description: Check DNS propagation for any domain across public resolvers worldwide — A, AAAA, CNAME, MX, NS, TXT, SOA and CAA records.
-  - name: What Is My IP
-    url: /tools/ip-checker/
-    category: SecurityApplication
-    description: See your public IP with full geolocation — ASN, company, range, city, timezone and coordinates — or look up any other address.
-  - name: QR Code Generator
-    url: /tools/qr-generator/
-    category: UtilitiesApplication
-    description: Build QR codes for links, Wi-Fi, email, SMS and contact cards, then download a PNG or SVG.
-  - name: UUID Generator
-    url: /tools/uuid-generator/
-    description: Generate cryptographically random version 4 UUIDs, one at a time or a thousand at once.
-  - name: Password Generator
-    url: /tools/password-generator/
-    category: SecurityApplication
-    description: Generate strong random passwords with a live entropy meter and full control over character sets.
+last_modified_at: 2026-12-26
+# The cards and the ItemList structured data both come from _data/tools.yml.
+tools_index: true
 ---
+
+{%- assign tool_count = 0 -%}
+{%- for g in site.data.tools -%}{%- assign tool_count = tool_count | plus: g.tools.size -%}{%- endfor -%}
 
 <div class="wrap">
   <section>
@@ -43,117 +18,75 @@ tools_list:
     <div class="section-head reveal">
       <div class="eyebrow">// utilities</div>
       <h1>Tools</h1>
-      <p>Small utilities I kept needing and got tired of googling. Everything runs entirely in your browser — no sign-up, no tracking, nothing sent to a server.</p>
+      <p>{{ tool_count }} small utilities I kept needing and got tired of googling. No sign-up and no tracking. Most run entirely in your browser; the lookups send your query straight to the public service they ask, never to a server of mine.</p>
     </div>
 
-    <div class="tool-grid" data-stagger>
-
-      <article class="tool-card reveal spotlight">
-        <div class="ico">
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="13" rx="2"/><path d="M12 7v5M9.5 10 12 12.5 14.5 10"/><path d="M7 21h10"/></svg>
-        </div>
-        <h3><a href="{{ '/tools/facebook-video-downloader/' | relative_url }}">Facebook Video Downloader</a></h3>
-        <p>Paste a public Facebook video, Reel or fb.watch link and save it as an MP4 — in HD or normal quality. No sign-up, no app, no watermark.</p>
-        <div class="tags" style="margin-bottom:1.2rem;">
-          <span class="tag">HD / SD</span><span class="tag">Reels</span><span class="tag">MP4</span>
-        </div>
-        <a class="read" href="{{ '/tools/facebook-video-downloader/' | relative_url }}">
-          Open tool
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
-        </a>
-      </article>
-
-      <article class="tool-card reveal spotlight">
-        <div class="ico">
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="4"/><path d="m10 9 5 3-5 3z"/></svg>
-        </div>
-        <h3><a href="{{ '/tools/youtube-downloader/' | relative_url }}">YouTube Downloader</a></h3>
-        <p>Paste a YouTube video or Shorts link to save its thumbnail in every size, and get a ready-to-run yt-dlp command for MP4 up to 4K, MP3 audio or subtitles.</p>
-        <div class="tags" style="margin-bottom:1.2rem;">
-          <span class="tag">thumbnails</span><span class="tag">MP4 / MP3</span><span class="tag">yt-dlp</span>
-        </div>
-        <a class="read" href="{{ '/tools/youtube-downloader/' | relative_url }}">
-          Open tool
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
-        </a>
-      </article>
-
-      <article class="tool-card reveal spotlight">
-        <div class="ico">
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-9-9"/><path d="M3.5 9h17M3.5 15h13"/><path d="M12 3a15 15 0 0 1 0 18M12 3a15 15 0 0 0-3.5 9"/><path d="m17 17 4 4M21 17l-4 4"/></svg>
-        </div>
-        <h3><a href="{{ '/tools/dns-checker/' | relative_url }}">DNS Checker</a></h3>
-        <p>Check DNS propagation for any domain across several public resolvers worldwide. Look up A, AAAA, CNAME, MX, NS, TXT, SOA, CAA and more, and see who has the new record.</p>
-        <div class="tags" style="margin-bottom:1.2rem;">
-          <span class="tag">propagation</span><span class="tag">DoH</span><span class="tag">records</span>
-        </div>
-        <a class="read" href="{{ '/tools/dns-checker/' | relative_url }}">
-          Open tool
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
-        </a>
-      </article>
-
-      <article class="tool-card reveal spotlight">
-        <div class="ico">
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
-        </div>
-        <h3><a href="{{ '/tools/ip-checker/' | relative_url }}">What Is My IP</a></h3>
-        <p>See your public IP with a full summary and geolocation — ASN, company, range, city, timezone, and coordinates. Or look up any other IP address.</p>
-        <div class="tags" style="margin-bottom:1.2rem;">
-          <span class="tag">geolocation</span><span class="tag">ASN</span><span class="tag">IPv4 / IPv6</span>
-        </div>
-        <a class="read" href="{{ '/tools/ip-checker/' | relative_url }}">
-          Open tool
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
-        </a>
-      </article>
-
-      <article class="tool-card reveal spotlight">
-        <div class="ico">
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><path d="M14 14h3v3h-3zM20 14v.01M14 20v.01M20 20v.01M17.5 20.5v.01"/></svg>
-        </div>
-        <h3><a href="{{ '/tools/qr-generator/' | relative_url }}">QR Code Generator</a></h3>
-        <p>Build QR codes for links, Wi-Fi networks, email, SMS and contact cards. Pick the error correction level and colours, then download a crisp PNG or a scalable SVG.</p>
-        <div class="tags" style="margin-bottom:1.2rem;">
-          <span class="tag">Wi-Fi</span><span class="tag">vCard</span><span class="tag">SVG / PNG</span>
-        </div>
-        <a class="read" href="{{ '/tools/qr-generator/' | relative_url }}">
-          Open tool
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
-        </a>
-      </article>
-
-      <article class="tool-card reveal spotlight">
-        <div class="ico">
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M4 12h10M4 17h7"/><circle cx="18.5" cy="15.5" r="3.5"/></svg>
-        </div>
-        <h3><a href="{{ '/tools/uuid-generator/' | relative_url }}">UUID Generator</a></h3>
-        <p>Generate cryptographically random version 4 UUIDs — one at a time or a thousand at once. Uppercase, braces, and hyphen options included.</p>
-        <div class="tags" style="margin-bottom:1.2rem;">
-          <span class="tag">UUID v4</span><span class="tag">RFC 4122</span><span class="tag">offline</span>
-        </div>
-        <a class="read" href="{{ '/tools/uuid-generator/' | relative_url }}">
-          Open tool
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
-        </a>
-      </article>
-
-      <article class="tool-card reveal spotlight">
-        <div class="ico">
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="11" width="18" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/><path d="M12 15v2"/></svg>
-        </div>
-        <h3><a href="{{ '/tools/password-generator/' | relative_url }}">Password Generator</a></h3>
-        <p>Generate strong, cryptographically random passwords with a live entropy meter. Control length, character sets, and look-alike characters.</p>
-        <div class="tags" style="margin-bottom:1.2rem;">
-          <span class="tag">entropy</span><span class="tag">Web Crypto</span><span class="tag">offline</span>
-        </div>
-        <a class="read" href="{{ '/tools/password-generator/' | relative_url }}">
-          Open tool
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
-        </a>
-      </article>
-
+    <div class="tool-filter reveal">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <input type="search" id="toolFilter" placeholder="Filter tools — e.g. pdf, dns, password" aria-label="Filter tools" autocomplete="off" spellcheck="false">
+      <nav class="tool-jump" aria-label="Tool categories">
+        {%- for g in site.data.tools %}
+        <a href="#{{ g.group | slugify }}">{{ g.group }}</a>
+        {%- endfor %}
+      </nav>
     </div>
+
+    {%- for g in site.data.tools %}
+    <div class="tool-group" id="{{ g.group | slugify }}">
+      <div class="tool-group-head reveal">
+        <h2>{{ g.group }}</h2>
+        <p>{{ g.intro }}</p>
+      </div>
+
+      <div class="tool-grid" data-stagger>
+        {%- for t in g.tools %}
+        {%- capture hay %}{{ t.name }} {{ t.blurb }} {{ g.group }} {{ t.tags | join: ' ' }}{% endcapture %}
+        <article class="tool-card reveal spotlight" data-search="{{ hay | strip_html | downcase | escape }}">
+          <div class="ico">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">{{ t.icon }}</svg>
+          </div>
+          <h3><a href="{{ t.url | relative_url }}">{{ t.name }}</a></h3>
+          <p>{{ t.blurb }}</p>
+          <div class="tags" style="margin-bottom:1.2rem;">
+            {%- for tag in t.tags %}<span class="tag">{{ tag }}</span>{%- endfor %}
+          </div>
+          <a class="read" href="{{ t.url | relative_url }}" aria-label="Open {{ t.name }}">
+            Open tool
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+          </a>
+        </article>
+        {%- endfor %}
+      </div>
+    </div>
+    {%- endfor %}
+
+    <p class="tool-none" id="toolNone" hidden>No tool matches that. Try a shorter word.</p>
 
   </section>
 </div>
+
+<script>
+  // Filters the cards as you type; empty groups hide themselves.
+  (function () {
+    var input = document.getElementById('toolFilter');
+    var none = document.getElementById('toolNone');
+    if (!input) return;
+    var groups = [].slice.call(document.querySelectorAll('.tool-group'));
+    input.addEventListener('input', function () {
+      var words = input.value.toLowerCase().trim().split(/\s+/).filter(Boolean);
+      var shown = 0;
+      groups.forEach(function (g) {
+        var inGroup = 0;
+        [].forEach.call(g.querySelectorAll('.tool-card'), function (card) {
+          var hay = card.getAttribute('data-search') || '';
+          var hit = words.every(function (w) { return hay.indexOf(w) > -1; });
+          card.hidden = !hit;
+          if (hit) inGroup++;
+        });
+        g.hidden = !inGroup;
+        shown += inGroup;
+      });
+      none.hidden = shown > 0;
+    });
+  })();
+</script>

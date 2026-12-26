@@ -1,0 +1,219 @@
+---
+layout: default
+title: "Hash Generator — MD5, SHA-1, SHA-256 & SHA-512 Checksums"
+description: Free hash generator and checksum checker. Get MD5, SHA-1, SHA-256, SHA-384 and SHA-512 of text or a file, add an HMAC key, and paste a checksum to verify a download — all in your browser.
+permalink: /tools/hash-generator/
+tool_name: Hash Generator
+tool_category: DeveloperApplication
+tool_keywords: "hash generator, sha256 checksum, md5 checksum, file hash, verify iso checksum, sha512 generator, hmac generator, sha1 hash online"
+image: /assets/og-tools.png
+last_modified_at: 2026-12-26
+extra_css: [/assets/css/tools-files.css]
+faq:
+  - q: "How do I verify a downloaded file?"
+    a: "Open the File tab and drop the file you downloaded. Copy the checksum from the download page (usually SHA-256, sometimes in a SHA256SUMS file) and paste it into the Compare box. If it matches one of the results the box turns green and the matching row is highlighted. Red means the file is incomplete, corrupted or not the file the publisher released, so download it again from the official site."
+  - q: "Is my file uploaded to calculate the hash?"
+    a: "No. The file is read and hashed by JavaScript inside this browser tab, so it never leaves your computer. That is also why big files take a few seconds: the work happens on your own CPU, not on a server."
+  - q: "Is MD5 or SHA-1 still safe to use?"
+    a: "Not for security. Researchers can create two different files with the same MD5 or SHA-1 hash, so neither should be used for passwords, signatures or anything an attacker could tamper with. Both are still fine for spotting accidental corruption, which is why some download sites still list them. For anything new, use SHA-256 or stronger."
+  - q: "Why is my hash different from another tool?"
+    a: "Hashes change completely with a single different byte. For text, the usual causes are a trailing space or newline, Windows (CRLF) versus Unix (LF) line endings, or a different character encoding. This page hashes the UTF-8 bytes of exactly what is in the box, and browsers store line breaks in a text box as LF. For files, make sure you are comparing the same algorithm."
+  - q: "What is an HMAC?"
+    a: "An HMAC is a hash mixed with a secret key. Only someone who knows the key can produce the same value, so APIs and webhooks use it to prove that a message came from them and was not changed on the way. Turn on HMAC, enter the key, and the results become HMAC-MD5, HMAC-SHA-256 and so on."
+  - q: "How large a file can I hash?"
+    a: "MD5 is computed in 4 MB pieces, so it works for files of any size. The SHA family uses the browser's Web Crypto API, which needs the whole file in memory at once: files of a few hundred megabytes are fine on a computer, bigger ones may fail on phones, and above 2 GB this page computes MD5 only and shows the command to get SHA-256 on your own system."
+---
+
+<div class="wrap">
+
+  <header class="tool-hero">
+    <a href="{{ '/tools/' | relative_url }}" class="back-link">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M19 12H5M11 18l-6-6 6-6"/></svg>
+      All tools
+    </a>
+
+    <h1>Hash Generator</h1>
+    <p>Get the <strong style="color:var(--text);">MD5, SHA-1, SHA-256, SHA-384 and SHA-512</strong> of any text or file, with an optional HMAC key &mdash; then paste a checksum to <strong style="color:var(--text);">verify a download</strong> at a glance.</p>
+
+    <span class="privacy-note">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+      Hashed in your browser — files are never uploaded
+    </span>
+  </header>
+
+  <section style="padding-top:1.5rem;">
+    <div class="tool-panel reveal">
+
+      <div class="qr-tabs" role="tablist" aria-label="What to hash">
+        <button type="button" class="qr-tab is-active" role="tab" aria-selected="true" aria-controls="hashPaneText" id="hashTabText" data-pane="text">Text</button>
+        <button type="button" class="qr-tab" role="tab" aria-selected="false" aria-controls="hashPaneFile" id="hashTabFile" data-pane="file">File</button>
+      </div>
+
+      <div class="tf-pane" id="hashPaneText" role="tabpanel" aria-labelledby="hashTabText" data-pane="text">
+        <div class="tf-io-col">
+          <div class="tf-io-head">
+            <label class="tf-label" for="hashText">Text to hash</label>
+            <button type="button" class="copy-btn" id="hashClear">Clear</button>
+          </div>
+          <textarea class="tf-textarea" id="hashText" spellcheck="false" placeholder="Type or paste text — try abc"></textarea>
+          <p class="tf-stats" id="hashTextStats">0 bytes (UTF-8)</p>
+        </div>
+      </div>
+
+      <div class="tf-pane" id="hashPaneFile" role="tabpanel" aria-labelledby="hashTabFile" data-pane="file" hidden>
+        <label class="tf-drop" id="hashDrop">
+          <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M9 13h6M9 17h6M10 9h1"/></svg>
+          <strong>Drop a file here or click to choose</strong>
+          <span>ISOs, installers, archives — any size for MD5. It is read locally and never uploaded.</span>
+          <input type="file" id="hashFile" aria-label="Choose a file to hash">
+        </label>
+        <ul class="tf-files" id="hashFileInfo"></ul>
+        <div class="tf-progress" id="hashProgress" hidden>
+          <div class="tf-progress-track"><div class="tf-progress-fill" id="hashProgressFill"></div></div>
+          <span class="tf-progress-text" id="hashProgressText">0%</span>
+          <button type="button" class="copy-btn" id="hashCancel">Cancel</button>
+        </div>
+        <p class="qr-note qr-note-warn tf-msg" id="hashWarn" role="status"></p>
+      </div>
+
+      <div class="tool-controls">
+        <div class="field" style="flex:1; min-width:240px;">
+          <label>Options</label>
+          <div class="switches">
+            <label class="switch">
+              <input type="checkbox" id="hashUpper">
+              <span class="track"></span>
+              Uppercase
+            </label>
+            <label class="switch">
+              <input type="checkbox" id="hashHmac">
+              <span class="track"></span>
+              HMAC with a key
+            </label>
+          </div>
+        </div>
+        <div class="field tf-grow" id="hashKeyField" hidden>
+          <label for="hashKey">Secret key (UTF-8)</label>
+          <input type="text" class="tf-input" id="hashKey" spellcheck="false" autocomplete="off" placeholder="your-webhook-secret">
+        </div>
+      </div>
+
+      <div class="tf-hashes" id="hashRows" aria-live="polite"></div>
+
+      <div class="tf-pane" style="border-top:1px solid var(--card-border); border-bottom:0;">
+        <label class="tf-label" for="hashCompare">Compare with a checksum</label>
+        <div class="tf-verify" id="hashVerify">
+          <input type="text" class="tf-input" id="hashCompare" spellcheck="false" autocomplete="off" placeholder="Paste the checksum from the download page">
+          <svg class="tf-verify-ico ok" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
+          <svg class="tf-verify-ico bad" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </div>
+        <p class="tf-verdict" id="hashVerdict" role="status"></p>
+        <div class="tf-actions">
+          <button type="button" class="btn btn-ghost" id="hashCopyAll">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>
+            Copy all
+          </button>
+          <span class="tf-stats" id="hashTime"></span>
+        </div>
+      </div>
+
+      <p class="fb-foot">
+        MD5 is computed by this page's own code; the SHA family by your browser's built-in
+        <strong>Web Crypto API</strong>. Nothing is uploaded. MD5 and SHA-1 are fine for checking a download
+        but <strong>broken for security</strong> &mdash; <a href="#which">see which to use</a>.
+      </p>
+
+    </div>
+  </section>
+
+  <!-- ===== How to ===== -->
+  <section style="padding-top:3rem;">
+    <div class="prose reveal">
+      <h2 id="how-to">How to check a file's checksum</h2>
+      <ol class="fb-steps">
+        <li><strong>Open the File tab</strong> and drop the file you downloaded, or click to choose it. A progress bar
+        shows while it is read.</li>
+        <li><strong>Find the official checksum.</strong> Download pages list it next to the file, or in a
+        <code>SHA256SUMS</code> / <code>.sha256</code> file. Make sure it comes from the official site.</li>
+        <li><strong>Paste it into the Compare box.</strong> Spaces, letter case and a file name after the hash are
+        ignored.</li>
+        <li><strong>Green means it matches</strong> &mdash; the file is exactly what the publisher released. Red means
+        it doesn't: download it again, and don't run it.</li>
+      </ol>
+
+      <h2 id="which">Which algorithm to use</h2>
+      <table>
+        <thead><tr><th>Algorithm</th><th>Length</th><th>Status</th></tr></thead>
+        <tbody>
+          <tr><td>MD5</td><td>128-bit · 32 hex</td><td>Broken since 2004. Checksums against accidental damage only.</td></tr>
+          <tr><td>SHA-1</td><td>160-bit · 40 hex</td><td>Broken (a real collision was published in 2017). Legacy use only.</td></tr>
+          <tr><td>SHA-256</td><td>256-bit · 64 hex</td><td>Secure. The default for downloads, Git's newer format, TLS certificates.</td></tr>
+          <tr><td>SHA-384</td><td>384-bit · 96 hex</td><td>Secure. Common in Subresource Integrity (<code>integrity="sha384-…"</code>).</td></tr>
+          <tr><td>SHA-512</td><td>512-bit · 128 hex</td><td>Secure, and often faster than SHA-256 on 64-bit CPUs.</td></tr>
+        </tbody>
+      </table>
+      <p>None of these is a way to store passwords: they are designed to be fast, which helps attackers guess. Use
+      a slow password hash such as Argon2, scrypt or bcrypt for that.</p>
+
+      <h2>Test values</h2>
+      <p>To check any hash tool, hash the three letters <code>abc</code>. The results must be:</p>
+      <pre><code>{% raw %}MD5      900150983cd24fb0d6963f7d28e17f72
+SHA-1    a9993e364706816aba3e25717850c26c9cd0d89d
+SHA-256  ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad{% endraw %}</code></pre>
+
+      <h2>Hashing a file on your own computer</h2>
+      <pre><code>{% raw %}# Windows (PowerShell or Command Prompt)
+certutil -hashfile ubuntu.iso SHA256
+Get-FileHash ubuntu.iso -Algorithm SHA256      # PowerShell
+
+# macOS
+shasum -a 256 ubuntu.iso
+
+# Linux
+sha256sum ubuntu.iso
+sha256sum -c SHA256SUMS --ignore-missing      # check against a sums file{% endraw %}</code></pre>
+
+      <h2>Limits</h2>
+      <ul>
+        <li><strong>MD5</strong> reads the file in 4 MB pieces and works for any size.</li>
+        <li><strong>SHA-1 / SHA-256 / SHA-384 / SHA-512</strong> come from Web Crypto, which can only hash a whole
+        buffer at once, so the file has to fit in memory. Above 500 MB you'll see a warning; above 2 GB only MD5 is
+        computed &mdash; use one of the commands above for SHA.</li>
+        <li><strong>Text</strong> is hashed as UTF-8, exactly as it appears in the box. Line breaks are LF
+        (<code>\n</code>), even on Windows.</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- ===== FAQ ===== -->
+  <section style="padding-top:2.5rem;">
+    <div class="prose reveal">
+      <h2 id="faq">Frequently asked questions</h2>
+      <div class="faq-list">
+        {%- for item in page.faq %}
+        <details class="faq-item"{% if forloop.first %} open{% endif %}>
+          <summary>{{ item.q }}</summary>
+          <p>{{ item.a }}</p>
+        </details>
+        {%- endfor %}
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== Related ===== -->
+  <section style="padding-top:2.5rem;">
+    <div class="prose reveal">
+      <h2>More tools</h2>
+      <!-- more-tools -->
+      <p><a href="{{ '/tools/' | relative_url }}">See all tools</a> &mdash; free, private utilities that run in your browser.</p>
+    </div>
+  </section>
+
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite">
+  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
+  <span id="toastText">Copied</span>
+</div>
+
+<script src="{{ '/assets/js/hash.js' | relative_url }}" defer></script>

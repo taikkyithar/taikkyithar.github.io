@@ -1,0 +1,113 @@
+# The one list of tools. Everything that names the tools reads from here:
+#   - the cards on /tools/ (tools.html), in this order and grouping
+#   - the ItemList structured data on /tools/ (_includes/schema.html)
+#   - the "More tools" footer on every tool page (_includes/more-tools.html)
+#
+# Adding a tool: create tools/<slug>.html, then add an entry here. Fields:
+#   name         card title, and the name in structured data
+#   url          the page's permalink
+#   category     schema.org applicationCategory (DeveloperApplication if omitted)
+#   description  one sentence for structured data
+#   blurb        the card text
+#   tags         three short chips on the card
+#   icon         the inside of a 24x24 stroke SVG (the <svg> wrapper is added)
+
+- group: Downloaders
+  intro: Save videos and their thumbnails from social platforms.
+  tools:
+    - name: Facebook Video Downloader
+      url: /tools/facebook-video-downloader/
+      category: MultimediaApplication
+      description: Paste a Facebook video, Reel or fb.watch link and save it as an MP4 in HD or normal quality.
+      blurb: Paste a public Facebook video, Reel or fb.watch link and save it as an MP4 — in HD or normal quality. No sign-up, no app, no watermark.
+      tags: [HD / SD, Reels, MP4]
+      icon: '<rect x="2" y="4" width="20" height="13" rx="2"/><path d="M12 7v5M9.5 10 12 12.5 14.5 10"/><path d="M7 21h10"/>'
+
+    - name: YouTube Downloader
+      url: /tools/youtube-downloader/
+      category: MultimediaApplication
+      description: Save any YouTube video's thumbnail in every size and build a ready-to-run yt-dlp command for MP4 up to 4K, MP3 or subtitles.
+      blurb: Paste a YouTube video or Shorts link to save its thumbnail in every size, and get a ready-to-run yt-dlp command for MP4 up to 4K, MP3 audio or subtitles.
+      tags: [thumbnails, MP4 / MP3, yt-dlp]
+      icon: '<rect x="2" y="5" width="20" height="14" rx="4"/><path d="m10 9 5 3-5 3z"/>'
+
+- group: Network
+  intro: Look up, calculate and configure the things a network runs on.
+  tools:
+    - name: DNS Checker
+      url: /tools/dns-checker/
+      description: Check DNS propagation for any domain across public resolvers worldwide — A, AAAA, CNAME, MX, NS, TXT, SOA and CAA records.
+      blurb: Check DNS propagation for any domain across several public resolvers worldwide. Look up A, AAAA, CNAME, MX, NS, TXT, SOA, CAA and more, and see who has the new record.
+      tags: [propagation, DoH, records]
+      icon: '<path d="M21 12a9 9 0 1 1-9-9"/><path d="M3.5 9h17M3.5 15h13"/><path d="M12 3a15 15 0 0 1 0 18M12 3a15 15 0 0 0-3.5 9"/><path d="m17 17 4 4M21 17l-4 4"/>'
+
+    - name: What Is My IP
+      url: /tools/ip-checker/
+      category: SecurityApplication
+      description: See your public IP with full geolocation — ASN, company, range, city, timezone and coordinates — or look up any other address.
+      blurb: See your public IP with a full summary and geolocation — ASN, company, range, city, timezone, and coordinates. Or look up any other IP address.
+      tags: [geolocation, ASN, IPv4 / IPv6]
+      icon: '<circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/>'
+
+- group: Security
+  intro: Passwords, tokens and the evidence an attack leaves behind.
+  tools:
+    - name: Password Generator
+      url: /tools/password-generator/
+      category: SecurityApplication
+      description: Generate strong random passwords with a live entropy meter and full control over character sets.
+      blurb: Generate strong, cryptographically random passwords with a live entropy meter. Control length, character sets, and look-alike characters.
+      tags: [entropy, Web Crypto, offline]
+      icon: '<rect x="3" y="11" width="18" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/><path d="M12 15v2"/>'
+
+    - name: Password Breach Checker
+      url: /tools/password-breach-checker/
+      category: SecurityApplication
+      description: Check whether a password appears in known data breaches using Have I Been Pwned's k-anonymity API, without the password ever leaving your browser.
+      blurb: Find out if a password has leaked in a data breach. Only 5 characters of its SHA-1 hash are sent, so your password stays on your device.
+      tags: [HIBP, k-anonymity, passwords]
+      icon: '<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M12 8v4M12 16h.01"/>'
+
+    - name: Email Header Analyzer
+      url: /tools/email-header-analyzer/
+      category: SecurityApplication
+      description: Paste raw email headers to trace the delivery path, read SPF, DKIM, DMARC and ARC results, and spot phishing red flags, all parsed in your browser.
+      blurb: Trace an email hop by hop, see delays between servers, and get SPF, DKIM and DMARC results in plain English with phishing red flags highlighted.
+      tags: [SPF / DKIM / DMARC, phishing, forensics]
+      icon: '<path d="M21 11V6a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h7"/><path d="m3 7 9 6 9-6"/><circle cx="18" cy="18" r="3"/><path d="m22 22-1.8-1.8"/>'
+
+    - name: SSL Certificate Checker
+      url: /tools/ssl-certificate-checker/
+      category: SecurityApplication
+      description: Look up a domain's TLS certificates in public Certificate Transparency logs to see the issuer, expiry, SANs, history and discovered subdomains.
+      blurb: Check a domain's certificate expiry and issuer from Certificate Transparency logs, browse its certificate history, and list every subdomain found there.
+      tags: [TLS, CT logs, recon]
+      icon: '<rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/><path d="m9.5 16 1.8 1.8 3.2-3.3"/>'
+
+- group: Developer
+  intro: Small encoders, generators and converters for everyday code.
+  tools:
+    - name: UUID Generator
+      url: /tools/uuid-generator/
+      description: Generate cryptographically random version 4 UUIDs, one at a time or a thousand at once.
+      blurb: Generate cryptographically random version 4 UUIDs — one at a time or a thousand at once. Uppercase, braces, and hyphen options included.
+      tags: [UUID v4, RFC 4122, offline]
+      icon: '<path d="M4 7h16M4 12h10M4 17h7"/><circle cx="18.5" cy="15.5" r="3.5"/>'
+
+    - name: JWT Decoder
+      url: /tools/jwt-decoder/
+      description: Decode JSON Web Tokens in your browser, see exp, iat and nbf as real dates, catch insecure settings, and verify HS, RS, PS, ES and EdDSA signatures.
+      blurb: Paste a JWT to read its header and claims, check expiry in plain English, flag risks like alg none, and verify the signature with a secret or public key.
+      tags: [JWT, OAuth, Web Crypto]
+      icon: '<path d="M8 3H7a2 2 0 0 0-2 2v5a2 2 0 0 1-2 2 2 2 0 0 1 2 2v5a2 2 0 0 0 2 2h1"/><path d="M16 21h1a2 2 0 0 0 2-2v-5a2 2 0 0 1 2-2 2 2 0 0 1-2-2V5a2 2 0 0 0-2-2h-1"/><path d="M12 12h.01"/>'
+
+- group: Files & text
+  intro: Work with images, PDFs, QR codes and Burmese text — files never leave your device.
+  tools:
+    - name: QR Code Generator
+      url: /tools/qr-generator/
+      category: UtilitiesApplication
+      description: Build QR codes for links, Wi-Fi, email, SMS and contact cards, then download a PNG or SVG.
+      blurb: Build QR codes for links, Wi-Fi networks, email, SMS and contact cards. Pick the error correction level and colours, then download a crisp PNG or a scalable SVG.
+      tags: [Wi-Fi, vCard, SVG / PNG]
+      icon: '<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><path d="M14 14h3v3h-3zM20 14v.01M14 20v.01M20 20v.01M17.5 20.5v.01"/>'

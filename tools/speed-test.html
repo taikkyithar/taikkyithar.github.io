@@ -1,0 +1,235 @@
+---
+layout: default
+title: "Internet Speed Test — Download, Upload, Ping & Jitter"
+description: Free internet speed test that runs in your browser. Measure download and upload speed in Mbps, latency, jitter and latency under load against Cloudflare's global network, with a data-saver mode for mobile connections.
+permalink: /tools/speed-test/
+tool_name: Internet Speed Test
+tool_category: UtilitiesApplication
+tool_keywords: "internet speed test, speed test, wifi speed test, broadband speed test, download speed test, upload speed test, ping test, jitter test"
+image: /assets/og-tools.png
+last_modified_at: 2026-12-26
+extra_css: [/assets/css/tools-network.css]
+faq:
+  - q: "What is a good internet speed?"
+    a: "For one person, 10–25 Mbps download handles HD streaming and video calls. A household that streams 4K, games and works from home is comfortable at 100 Mbps or more. Upload matters for video calls, cloud backup and sending large files: 5–10 Mbps is fine for calls, more helps with backups. For gaming and calls, low latency (under about 50 ms) and low jitter matter more than raw speed."
+  - q: "Why is my result lower than the speed my provider sells?"
+    a: "Plans are sold as a maximum over a cable to the router. Wi-Fi often loses half or more of that, especially through walls or on 2.4 GHz; other devices on your network share the line; and the browser itself adds overhead at very high speeds. Test on a cable, with other devices idle, to see what the line delivers. Results above roughly 1 Gbps are limited by the browser and computer more than by the connection."
+  - q: "How much mobile data does a speed test use?"
+    a: "It depends on how fast the connection is, because the test sends as much as it can for a few seconds. A 20 Mbps connection uses about 20–30 MB; a 300 Mbps 5G connection can use 300 MB or more. Turn on Data saver to cap the test at about 25 MB download and 10 MB upload. The page shows how much data the test used, live."
+  - q: "What are latency, jitter and latency under load?"
+    a: "Latency (ping) is how long a small request takes to reach the test server and come back. Jitter is how much that time varies from one request to the next; high jitter makes calls choppy. Latency under load is the same measurement taken while the connection is busy downloading or uploading. A big jump there, called bufferbloat, means your router or provider queues too much traffic, and video calls suffer whenever someone else downloads."
+  - q: "Which server does the test use?"
+    a: "Cloudflare's speed test service, which answers from the Cloudflare data centre nearest to you — there are more than 300 worldwide. The page shows the data centre's code (an airport code such as SIN or FRA) when Cloudflare reports it. A test against a nearby server measures your connection, not the wider internet, so a site hosted far away can still be slower."
+  - q: "Why do results differ from other speed tests?"
+    a: "Every test uses different servers, numbers of parallel connections, test lengths and ways of discarding the slow start of a transfer. Speedtest by Ookla, for example, usually picks a server inside your provider's own network, which can read higher. Run a few tests at different times and compare like with like."
+  - q: "Is my data stored?"
+    a: "No. The test talks directly to speed.cloudflare.com from your browser; this site receives nothing and has no analytics. Cloudflare sees the test traffic and your IP address, as with any site you visit, and publishes its own privacy policy."
+---
+
+<div class="wrap">
+
+  <header class="tool-hero">
+    <a href="{{ '/tools/' | relative_url }}" class="back-link">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M19 12H5M11 18l-6-6 6-6"/></svg>
+      All tools
+    </a>
+
+    <h1>Internet Speed Test</h1>
+    <p>Measure your <strong style="color:var(--text);">download and upload speed</strong>, <strong style="color:var(--text);">latency, jitter</strong> and latency under load against the nearest Cloudflare data centre — no app, no account, with a data-saver mode for mobile.</p>
+
+    <span class="privacy-note">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+      Runs between your browser and Cloudflare — nothing is logged here
+    </span>
+  </header>
+
+  <section style="padding-top:1.5rem;">
+    <div class="tool-panel reveal">
+
+      <div class="st-stage">
+        <div class="st-gauge" aria-hidden="true">
+          <svg viewBox="0 0 200 178" id="stGauge">
+            <defs>
+              <linearGradient id="stGrad" x1="0" y1="0" x2="1" y2="0">
+                <stop offset="0" stop-color="var(--brand)"/>
+                <stop offset="1" stop-color="var(--brand-2)"/>
+              </linearGradient>
+            </defs>
+            <path class="st-track" id="stTrack" fill="none" stroke-width="12" stroke-linecap="round"/>
+            <path class="st-fill" id="stFill" fill="none" stroke-width="12" stroke-linecap="round"/>
+            <g id="stTicks"></g>
+          </svg>
+          <div class="st-readout">
+            <span class="st-num" id="stNum">0</span>
+            <span class="st-unit" id="stUnit">Mbps</span>
+            <span class="st-phase" id="stPhase">Ready</span>
+          </div>
+        </div>
+
+        <div class="st-side">
+          <div class="st-cards">
+            <div class="st-card" id="stCardDown">
+              <span class="k">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v16M6 14l6 6 6-6"/></svg>
+                Download
+              </span>
+              <span class="v" id="stDown">—</span>
+              <span class="s" id="stDownSub"></span>
+            </div>
+            <div class="st-card" id="stCardUp">
+              <span class="k">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20V4M6 10l6-6 6 6"/></svg>
+                Upload
+              </span>
+              <span class="v" id="stUp">—</span>
+              <span class="s" id="stUpSub"></span>
+            </div>
+            <div class="st-card" id="stCardPing">
+              <span class="k">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+                Latency
+              </span>
+              <span class="v" id="stPing">—</span>
+              <span class="s" id="stPingSub"></span>
+            </div>
+            <div class="st-card" id="stCardJitter">
+              <span class="k">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12h4l3-7 4 14 3-7h6"/></svg>
+                Jitter
+              </span>
+              <span class="v" id="stJitter">—</span>
+              <span class="s" id="stJitterSub"></span>
+            </div>
+          </div>
+
+          <div class="st-actions">
+            <button type="button" class="btn btn-primary" id="stStart">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>
+              <span id="stStartText">Start test</span>
+            </button>
+            <button type="button" class="btn btn-ghost" id="stCancel" hidden>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>
+              Cancel
+            </button>
+            <label class="switch" title="Caps the test at about 25 MB down and 10 MB up">
+              <input type="checkbox" id="stSaver">
+              <span class="track"></span>
+              Data saver
+            </label>
+          </div>
+
+          <div class="st-progress" aria-hidden="true"><i id="stBar"></i></div>
+          <p class="st-meta" id="stMeta" aria-live="polite">Takes about 25 seconds. Uses data — on a fast mobile connection, turn on Data saver.</p>
+        </div>
+      </div>
+
+      <p class="fb-error" id="stError" role="alert"></p>
+
+      <div class="st-summary" id="stSummary" hidden>
+        <pre id="stSummaryText"></pre>
+        <button type="button" class="copy-btn" id="stCopy">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>
+          <span>Copy</span>
+        </button>
+      </div>
+
+      <p class="fb-foot">
+        Measured against <strong>speed.cloudflare.com</strong>, which answers from the Cloudflare data centre nearest to
+        you. Results depend on that location, your Wi-Fi, other devices on the network and the browser itself —
+        <a href="#accuracy">read about accuracy</a>.
+      </p>
+
+    </div>
+  </section>
+
+  <!-- ===== Explainer ===== -->
+  <section style="padding-top:3rem;">
+    <div class="prose reveal">
+      <h2 id="how-to">How to test your internet speed</h2>
+      <ol class="fb-steps">
+        <li>
+          <strong>Close downloads and streams</strong> on this and other devices, so they do not share the line during
+          the test. For the most accurate number, plug the computer into the router with a cable.
+        </li>
+        <li>
+          <strong>Press <em>Start test</em>.</strong> On mobile data, turn on <em>Data saver</em> first. The test
+          measures latency for a few seconds, then download, then upload.
+        </li>
+        <li>
+          <strong>Read the results</strong> and copy the summary if you want to send it to your provider. Run it two or
+          three times; the middle result is the most representative.
+        </li>
+      </ol>
+
+      <h2>How the test works</h2>
+      <ul>
+        <li><strong>Latency</strong> — 10 tiny requests one after another, after one warm-up request that is not
+        counted. The page reads each request's timing from the browser's Resource Timing data and subtracts the
+        processing time the server reports, then shows the median. <strong>Jitter</strong> is the average change
+        between consecutive requests.</li>
+        <li><strong>Download</strong> — up to four parallel streams fetch files of 100 kB, 1 MB, 10 MB or 25 MB,
+        growing as the measured speed rises, for up to 10 seconds. The first part of the transfer, while connections
+        speed up, is left out of the result. The test stops early once the speed is steady.</li>
+        <li><strong>Upload</strong> — the same, sending random data to the server.</li>
+        <li><strong>Latency under load</strong> — small requests every half second while the download and upload run.</li>
+      </ul>
+
+      <h2 id="accuracy">What affects the result</h2>
+      <ul>
+        <li><strong>Wi-Fi.</strong> Distance, walls, the 2.4 GHz band and neighbouring networks often cut speed by half
+        or more. A cable shows what the line itself delivers.</li>
+        <li><strong>The server location.</strong> You are tested against the nearest Cloudflare data centre. That is
+        usually close to you, but traffic to sites hosted on other continents travels further and can be slower.</li>
+        <li><strong>The browser and device.</strong> A browser cannot move data as efficiently as a dedicated app.
+        Above roughly 1 Gbps, older phones and laptops, and tabs in the background, are the limit rather than the
+        connection.</li>
+        <li><strong>VPNs and proxies.</strong> Traffic goes through the VPN server, so you measure that path.</li>
+        <li><strong>Time of day.</strong> Shared networks slow down in the evening when everyone is online.</li>
+      </ul>
+
+      <h2>Data used by one test</h2>
+      <div class="net-scroll"><table>
+        <thead><tr><th>Connection</th><th>Normal test</th><th>Data saver</th></tr></thead>
+        <tbody>
+          <tr><td>10 Mbps</td><td>about 15 MB</td><td>about 10 MB</td></tr>
+          <tr><td>50 Mbps</td><td>about 70 MB</td><td>about 35 MB</td></tr>
+          <tr><td>300 Mbps</td><td>about 300 MB</td><td>about 35 MB</td></tr>
+          <tr><td>1 Gbps</td><td>up to 350 MB (capped)</td><td>about 35 MB</td></tr>
+        </tbody>
+      </table></div>
+      <p>These are estimates; the page shows the real amount as the test runs.</p>
+    </div>
+  </section>
+
+  <!-- ===== FAQ ===== -->
+  <section style="padding-top:2.5rem;">
+    <div class="prose reveal">
+      <h2 id="faq">Frequently asked questions</h2>
+      <div class="faq-list">
+        {%- for item in page.faq %}
+        <details class="faq-item"{% if forloop.first %} open{% endif %}>
+          <summary>{{ item.q }}</summary>
+          <p>{{ item.a }}</p>
+        </details>
+        {%- endfor %}
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== Related ===== -->
+  <section style="padding-top:2.5rem;">
+    <div class="prose reveal">
+      <h2>More tools</h2>
+      <!-- more-tools -->
+      <p>Looking for something else? <a href="{{ '/tools/' | relative_url }}">See all tools</a>.</p>
+    </div>
+  </section>
+
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite">
+  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
+  <span id="toastText">Copied</span>
+</div>
+
+<script src="{{ '/assets/js/speed-test.js' | relative_url }}" defer></script>

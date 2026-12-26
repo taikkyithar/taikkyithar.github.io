@@ -1,0 +1,210 @@
+---
+layout: default
+title: "JWT Decoder — Decode, Inspect & Verify JSON Web Tokens"
+description: Free JWT decoder that runs in your browser. Decode the header and payload of a JSON Web Token, see exp, iat and nbf as real dates, spot insecure settings like alg none, and verify HS256, RS256, PS256 or ES256 signatures.
+permalink: /tools/jwt-decoder/
+tool_name: JWT Decoder
+tool_category: DeveloperApplication
+tool_keywords: "jwt decoder, jwt debugger, decode jwt, json web token decoder, jwt verify signature, jwt parser, jwt expiry checker"
+image: /assets/og-tools.png
+last_modified_at: 2026-12-26
+extra_css: [/assets/css/tools-security.css]
+faq:
+  - q: "Is the token sent anywhere?"
+    a: "No. Decoding and signature checks run entirely in your browser with JavaScript and the Web Crypto API. The page makes no network request with your token, secret or key, and it clears both boxes when you leave the page. Even so, treat live tokens like passwords: a valid access token lets anyone who has it act as you until it expires, so avoid pasting production tokens into websites you do not control."
+  - q: "Is a JWT encrypted?"
+    a: "Usually not. A normal JWT (a JWS, three parts separated by dots) is only signed: the header and payload are base64url-encoded JSON that anyone can read. The signature stops people changing it, not reading it. Never put passwords or other secrets in a JWT payload. Encrypted tokens (JWE) have five parts, and this tool tells you when it sees one."
+  - q: "What does alg none mean?"
+    a: "It means the token has no signature at all, so anyone can write one with any claims. A server should never accept alg none on a token it is meant to trust. Old JWT libraries that honoured the alg header could be tricked into skipping verification this way, which is why the tool flags it."
+  - q: "How do I verify a JWT signature?"
+    a: "Paste the token, then paste the key in the verification box. For HS256, HS384 and HS512 that is the shared secret. For RS, PS, ES and EdDSA tokens it is the public key as a PEM block, an X.509 certificate, a JWK or a whole JWKS from the issuer's jwks_uri endpoint, where the right key is picked by its kid."
+  - q: "Why does my token say expired when it works?"
+    a: "The exp claim is compared with your computer's clock. If the clock is off, or the server allows some leeway, the two can disagree for a few minutes. Also check that exp is in seconds: a value in milliseconds looks like a date thousands of years away, and the tool warns about that."
+  - q: "What is the difference between iat, nbf and exp?"
+    a: "iat (issued at) is when the token was created, nbf (not before) is the earliest moment it may be accepted, and exp (expiration) is when it stops being valid. All three are Unix timestamps in seconds, shown here as dates in UTC and in your local time zone."
+---
+
+<div class="wrap">
+
+  <header class="tool-hero">
+    <a href="{{ '/tools/' | relative_url }}" class="back-link">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M19 12H5M11 18l-6-6 6-6"/></svg>
+      All tools
+    </a>
+
+    <h1>JWT Decoder</h1>
+    <p>Paste a <strong style="color:var(--text);">JSON Web Token</strong> to read its header and payload, see <strong style="color:var(--text);">exp, iat and nbf as real dates</strong>, catch risky settings like <code>alg: none</code>, and verify the signature with a secret or public key.</p>
+
+    <span class="privacy-note">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+      Decoded in your browser — tokens and keys are never sent anywhere
+    </span>
+  </header>
+
+  <section style="padding-top:1.5rem;">
+    <div class="tool-panel reveal">
+
+      <div class="sec-block">
+        <label class="sec-label" for="jwtInput">Encoded token</label>
+        <textarea class="sec-textarea" id="jwtInput" rows="5" spellcheck="false" autocomplete="off" autocapitalize="off"
+                  placeholder="eyJhbGciOi…  (a leading “Bearer ” is fine)"></textarea>
+        <div class="jwt-enc" id="jwtEnc" hidden aria-label="Token split into its parts"></div>
+        <div class="sec-actions">
+          <button type="button" class="btn btn-ghost" id="jwtSample">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h5"/></svg>
+            Sample token
+          </button>
+          <button type="button" class="btn btn-ghost" id="jwtClear">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>
+            Clear
+          </button>
+          <p class="sec-note sec-push"><span class="jwt-part-h">header</span> . <span class="jwt-part-p">payload</span> . <span class="jwt-part-s">signature</span></p>
+        </div>
+      </div>
+
+      <p class="fb-error" id="jwtError" role="alert"></p>
+
+      <div id="jwtOut" class="sec-hidden" hidden aria-live="polite">
+
+        <div class="sec-block">
+          <h2 class="sec-h">Summary <span class="sec-h-aside" id="jwtPills"></span></h2>
+          <ul class="sec-flags" id="jwtFlags"></ul>
+        </div>
+
+        <div class="sec-block">
+          <div class="sec-grid2">
+            <div>
+              <h2 class="sec-h"><span class="jwt-part-h">Header</span>
+                <button type="button" class="copy-btn sec-h-aside" data-copy="header"><span>Copy</span></button></h2>
+              <pre class="sec-json" id="jwtHeader"></pre>
+            </div>
+            <div>
+              <h2 class="sec-h"><span class="jwt-part-p" id="jwtPayloadLabel">Payload</span>
+                <button type="button" class="copy-btn sec-h-aside" data-copy="payload"><span>Copy</span></button></h2>
+              <pre class="sec-json" id="jwtPayload"></pre>
+            </div>
+          </div>
+        </div>
+
+        <div class="sec-block" id="jwtClaimsBlock">
+          <h2 class="sec-h">Claims explained</h2>
+          <div class="sec-table-wrap">
+            <table class="sec-table stack jwt-claims">
+              <thead><tr><th>Claim</th><th>Value</th><th>Meaning</th></tr></thead>
+              <tbody id="jwtClaims"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="sec-block" id="jwtVerifyBlock">
+          <h2 class="sec-h"><span class="jwt-part-s">Verify signature</span> <span class="sec-h-aside" id="jwtAlgNote"></span></h2>
+
+          <div id="jwtVerifyUi">
+            <label class="sec-label" for="jwtKey" id="jwtKeyLabel">Secret</label>
+            <textarea class="sec-textarea" id="jwtKey" rows="4" spellcheck="false" autocomplete="off" autocapitalize="off" style="min-height:6rem;"></textarea>
+            <div class="sec-actions">
+              <label class="switch" id="jwtB64Wrap">
+                <input type="checkbox" id="jwtB64">
+                <span class="track"></span>
+                Secret is base64url-encoded
+              </label>
+              <button type="button" class="btn btn-primary" id="jwtVerify">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
+                Verify
+              </button>
+            </div>
+            <p class="sec-note" id="jwtKeyHint"></p>
+          </div>
+          <div class="jwt-verify-out" id="jwtVerifyOut" aria-live="polite"></div>
+        </div>
+      </div>
+
+      <p class="fb-foot">
+        Signatures are checked with your browser's <strong>Web Crypto API</strong>: HS256/384/512, RS256/384/512,
+        PS256/384/512, ES256/384/512 and EdDSA (Ed25519, in browsers that support it). Nothing you paste leaves this page.
+      </p>
+
+    </div>
+  </section>
+
+  <!-- ===== Steps ===== -->
+  <section style="padding-top:3rem;">
+    <div class="prose reveal">
+      <h2 id="how-to">How to decode a JWT</h2>
+      <ol class="fb-steps">
+        <li><strong>Copy the token.</strong> It is usually in an <code>Authorization: Bearer …</code> request header (browser DevTools → Network), a cookie, or local storage. It starts with <code>eyJ</code>.</li>
+        <li><strong>Paste it into the box.</strong> The header, payload and a plain-English table of the claims appear straight away.</li>
+        <li><strong>Read the summary.</strong> It shows whether the token has expired, when it was issued, and anything risky in how it was made.</li>
+        <li><strong>Verify the signature</strong> if you have the key: the shared secret for HS tokens, or the issuer's public key (PEM, certificate, JWK or JWKS) for RS, PS, ES and EdDSA tokens.</li>
+      </ol>
+
+      <h2>What is inside a JWT</h2>
+      <p>A JSON Web Token (<a href="https://www.rfc-editor.org/rfc/rfc7519" rel="noopener" target="_blank">RFC 7519</a>) is three base64url strings joined by dots:</p>
+      <table>
+        <thead><tr><th>Part</th><th>Contains</th></tr></thead>
+        <tbody>
+          <tr><td><span class="jwt-part-h">Header</span></td><td>The signing algorithm (<code>alg</code>), the token type (<code>typ</code>) and often a key ID (<code>kid</code>).</td></tr>
+          <tr><td><span class="jwt-part-p">Payload</span></td><td>The claims: who the token is about (<code>sub</code>), who issued it (<code>iss</code>), who it is for (<code>aud</code>), when it expires (<code>exp</code>) and any custom data.</td></tr>
+          <tr><td><span class="jwt-part-s">Signature</span></td><td>An HMAC or digital signature over <code>header.payload</code>. It proves the token has not been changed since the key holder signed it.</td></tr>
+        </tbody>
+      </table>
+      <p>Base64url is an encoding, not encryption. <strong>Anyone holding a JWT can read its payload</strong>, so a token should never carry passwords, API keys or personal data the bearer should not see.</p>
+
+      <h2>Signing algorithms</h2>
+      <table>
+        <thead><tr><th>alg</th><th>Type</th><th>Verify with</th></tr></thead>
+        <tbody>
+          <tr><td><code>HS256</code>, <code>HS384</code>, <code>HS512</code></td><td>HMAC with a shared secret</td><td>The same secret that signed it</td></tr>
+          <tr><td><code>RS256</code>, <code>RS384</code>, <code>RS512</code></td><td>RSA PKCS#1 v1.5</td><td>RSA public key</td></tr>
+          <tr><td><code>PS256</code>, <code>PS384</code>, <code>PS512</code></td><td>RSA-PSS</td><td>RSA public key</td></tr>
+          <tr><td><code>ES256</code>, <code>ES384</code>, <code>ES512</code></td><td>ECDSA on P-256, P-384, P-521</td><td>EC public key</td></tr>
+          <tr><td><code>EdDSA</code></td><td>Ed25519</td><td>Ed25519 public key</td></tr>
+          <tr><td><code>none</code></td><td>No signature</td><td>Nothing — never trust it</td></tr>
+        </tbody>
+      </table>
+
+      <h2>What the warnings mean</h2>
+      <ul>
+        <li><strong><code>alg: none</code></strong> — unsigned. Anyone can forge it.</li>
+        <li><strong>No <code>exp</code></strong> — the token never expires, so a leaked copy works forever.</li>
+        <li><strong><code>jku</code>, <code>x5u</code> or <code>jwk</code> in the header</strong> — the token points to, or carries, its own key. A server that trusts those without an allow-list can be handed an attacker's key.</li>
+        <li><strong>Odd characters in <code>kid</code></strong> — slashes, dots or quotes can signal path-traversal or SQL-injection attempts against servers that look keys up by <code>kid</code>.</li>
+        <li><strong>Short HMAC secret</strong> — RFC 7518 requires a secret at least as long as the hash (32 bytes for HS256). Short or dictionary secrets can be brute-forced offline from a single token.</li>
+        <li><strong>HMAC token checked with a public key</strong> — the classic algorithm-confusion attack: if a library lets the token choose <code>HS256</code>, the public key itself becomes the HMAC secret.</li>
+      </ul>
+
+      <h2>Decode a JWT from the command line</h2>
+      <pre><code>{% raw %}# bash: print the payload (base64url → JSON)
+cut -d. -f2 <<< "$TOKEN" | tr '_-' '/+' | base64 -d 2>/dev/null | jq .
+
+# PowerShell
+$p = $env:TOKEN.Split('.')[1].Replace('-','+').Replace('_','/'); $p += '=' * ((4 - $p.Length % 4) % 4)
+[Text.Encoding]::UTF8.GetString([Convert]::FromBase64String($p)) | ConvertFrom-Json{% endraw %}</code></pre>
+    </div>
+  </section>
+
+  <!-- ===== FAQ ===== -->
+  <section style="padding-top:2.5rem;">
+    <div class="prose reveal">
+      <h2 id="faq">Frequently asked questions</h2>
+      <div class="faq-list">
+        {%- for item in page.faq %}
+        <details class="faq-item"{% if forloop.first %} open{% endif %}>
+          <summary>{{ item.q }}</summary>
+          <p>{{ item.a }}</p>
+        </details>
+        {%- endfor %}
+      </div>
+    </div>
+  </section>
+
+  {% include more-tools.html %}
+
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite">
+  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
+  <span id="toastText">Copied</span>
+</div>
+
+<script src="{{ '/assets/js/jwt.js' | relative_url }}" defer></script>
