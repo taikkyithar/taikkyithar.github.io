@@ -1976,6 +1976,98 @@ kbd {
   border-top: 1px solid var(--card-border);
 }
 .fb-foot strong { color: var(--text); }
+
+/* These set their own display, which beats the UA's [hidden] rule — without
+   these lines, the "hidden" result card and status line still render. */
+.fb-result[hidden],
+.fb-status[hidden] { display: none; }
+
+/* ---------- YouTube downloader (reuses the .fb-* form and result card) ---------- */
+.switch[hidden] { display: none; }
+.switch:has(input:disabled) { opacity: .45; cursor: not-allowed; }
+
+.yt-player iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+.yt-preview {
+  position: absolute;
+  inset: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  display: block;
+  width: 100%;
+}
+.yt-preview[hidden] { display: none; }
+.yt-preview img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.yt-preview:hover .fb-play,
+.yt-preview:focus-visible .fb-play { transform: scale(1.1); background: #e11d48; }
+.yt-preview .fb-play { transition: transform .2s var(--ease-out), background .2s; }
+.yt-preview:focus-visible { outline: 2px solid var(--brand); outline-offset: -2px; }
+
+.yt-sub {
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-size: .74rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: .08em;
+  color: var(--muted);
+  margin: .8rem 0 0;
+}
+.yt-warn {
+  margin: .2rem 0 0;
+  font-size: .82rem;
+  line-height: 1.55;
+  color: #fbbf24;
+}
+.yt-warn[hidden] { display: none; }
+.yt-loading { margin: 0; font-size: .84rem; color: var(--muted); }
+
+.yt-builder {
+  display: flex;
+  flex-direction: column;
+  gap: 1.1rem;
+  padding: 1.5rem 1.6rem;
+  border-top: 1px solid var(--card-border);
+}
+.yt-builder-head p { margin: .35rem 0 0; font-size: .86rem; color: var(--muted); }
+.yt-builder-head a { color: var(--brand); }
+
+.yt-clip { display: flex; align-items: center; gap: .45rem; color: var(--muted); }
+.yt-time {
+  width: 6.8rem;
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-size: .85rem;
+  color: var(--text);
+  background: var(--bg-soft);
+  border: 1px solid var(--card-border);
+  border-radius: 10px;
+  padding: .55rem .7rem;
+  transition: border-color .2s;
+}
+.yt-time:focus { outline: none; border-color: var(--brand); }
+.yt-time.is-bad { border-color: #f87171; }
+.yt-time:disabled { opacity: .45; }
+
+.yt-cmd {
+  display: flex;
+  align-items: flex-start;
+  gap: .7rem;
+  background: var(--bg-soft);
+  border: 1px solid var(--card-border);
+  border-radius: 12px;
+  padding: .9rem 1rem;
+}
+.yt-cmd pre { flex: 1; min-width: 0; margin: 0; }
+.yt-cmd code {
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-size: .84rem;
+  line-height: 1.7;
+  color: var(--text);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.yt-cmd .copy-btn { flex: none; }
+.yt-cmd-note { margin: -.4rem 0 0; font-size: .8rem; line-height: 1.6; color: var(--muted); }
 .fb-foot a { color: var(--brand); }
 
 /* Numbered steps in the explainer */

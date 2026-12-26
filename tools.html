@@ -1,10 +1,10 @@
 ---
 layout: default
-title: "Free Online Tools — Facebook Video Downloader, DNS, IP, QR & Passwords"
-description: A small set of free browser-based tools — Facebook video downloader, DNS propagation checker, IP lookup, QR code generator, UUID generator and password generator. No sign-up, no tracking.
+title: "Free Online Tools — Facebook & YouTube Downloaders, DNS, IP, QR & Passwords"
+description: A small set of free browser-based tools — Facebook video downloader, YouTube thumbnail and yt-dlp helper, DNS propagation checker, IP lookup, QR code generator, UUID generator and password generator. No sign-up, no tracking.
 permalink: /tools/
 image: /assets/og-tools.png
-last_modified_at: 2026-12-10
+last_modified_at: 2026-12-23
 # Mirrors the cards below. Drives the ItemList structured data in
 # _includes/schema.html, which is what lets search engines list the
 # individual tools under this page instead of one bare result.
@@ -13,6 +13,10 @@ tools_list:
     url: /tools/facebook-video-downloader/
     category: MultimediaApplication
     description: Paste a Facebook video, Reel or fb.watch link and save it as an MP4 in HD or normal quality.
+  - name: YouTube Downloader
+    url: /tools/youtube-downloader/
+    category: MultimediaApplication
+    description: Save any YouTube video's thumbnail in every size and build a ready-to-run yt-dlp command for MP4 up to 4K, MP3 or subtitles.
   - name: DNS Checker
     url: /tools/dns-checker/
     description: Check DNS propagation for any domain across public resolvers worldwide — A, AAAA, CNAME, MX, NS, TXT, SOA and CAA records.
@@ -54,6 +58,21 @@ tools_list:
           <span class="tag">HD / SD</span><span class="tag">Reels</span><span class="tag">MP4</span>
         </div>
         <a class="read" href="{{ '/tools/facebook-video-downloader/' | relative_url }}">
+          Open tool
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+        </a>
+      </article>
+
+      <article class="tool-card reveal spotlight">
+        <div class="ico">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="4"/><path d="m10 9 5 3-5 3z"/></svg>
+        </div>
+        <h3><a href="{{ '/tools/youtube-downloader/' | relative_url }}">YouTube Downloader</a></h3>
+        <p>Paste a YouTube video or Shorts link to save its thumbnail in every size, and get a ready-to-run yt-dlp command for MP4 up to 4K, MP3 audio or subtitles.</p>
+        <div class="tags" style="margin-bottom:1.2rem;">
+          <span class="tag">thumbnails</span><span class="tag">MP4 / MP3</span><span class="tag">yt-dlp</span>
+        </div>
+        <a class="read" href="{{ '/tools/youtube-downloader/' | relative_url }}">
           Open tool
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
         </a>
