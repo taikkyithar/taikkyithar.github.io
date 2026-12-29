@@ -1,0 +1,41 @@
+---
+layout: default
+title: 📰 သတင်း — Daily AI / Tech / Security / Linux News
+description: နေ့စဉ် AI, Technology, Security နဲ့ Linux သတင်း ၅ ပုဒ် — မြန်မာဘာသာဖြင့် အပြည့်အစုံ။
+permalink: /news/
+image: /assets/og-blog.png
+---
+
+<div class="wrap">
+  <section>
+
+    <div class="section-head reveal">
+      <div class="eyebrow">// daily news</div>
+      <h1>📰 နေ့စဉ် သတင်း</h1>
+      <p>AI / Technology / Security / Linux သတင်း ၅ ပုဒ်ကို နေ့တိုင်း မနက် ၆ နာရီ (မြန်မာအချိန်) မှာ မြန်မာဘာသာနဲ့ တင်ပေးပါတယ်။</p>
+    </div>
+
+    {%- assign news_posts = site.posts | where_exp: "post", "post.categories contains 'news'" -%}
+
+    {%- if news_posts.size > 0 %}
+    <div class="posts-grid" id="postList" data-stagger>
+      {%- for post in news_posts %}
+      <article class="post-card reveal spotlight">
+        <div class="meta">
+          <time datetime="{{ post.date | date_to_xmlschema }}">{{ post.date | date: "%b %-d, %Y" }}</time>
+        </div>
+        <h3><a href="{{ post.url | relative_url }}">{{ post.title }}</a></h3>
+        <p class="excerpt">{{ post.description | default: post.excerpt | strip_html | truncate: 200 }}</p>
+        <a class="read" href="{{ post.url | relative_url }}">
+          ဖတ်ရန်
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+        </a>
+      </article>
+      {%- endfor %}
+    </div>
+    {%- else %}
+    <p style="color:var(--muted);">သတင်း မရှိသေးပါ။</p>
+    {%- endif %}
+
+  </section>
+</div>
